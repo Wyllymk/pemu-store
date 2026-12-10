@@ -502,11 +502,15 @@ window.Alpine = Alpine;
 		try {
 			data = JSON.parse(text);
 			return data;
-		} catch (ex) {}
+		} catch {
+			/* Not JSON, try again below. */
+		}
 		try {
 			const m = text.match(/(\{[\s\S]*\})\s*$/);
 			if (m) data = JSON.parse(m[1]);
-		} catch (ex) {}
+		} catch {
+			/* Not JSON, try again below. */
+		}
 		return data;
 	};
 
@@ -586,8 +590,8 @@ window.Alpine = Alpine;
 			.then((text) => {
 				t.innerHTML = o;
 				t.classList.remove('loading');
-				pemuHandleAddedToCart(
-					pemuParseWcResponse(text),
+				window.pemuHandleAddedToCart(
+					window.pemuParseWcResponse(text),
 					a,
 					productName,
 					t
@@ -596,7 +600,7 @@ window.Alpine = Alpine;
 			.catch(() => {
 				t.innerHTML = o;
 				t.classList.remove('loading');
-				pemuHandleAddedToCart(null, a, productName, t);
+				window.pemuHandleAddedToCart(null, a, productName, t);
 			});
 	});
 
@@ -648,8 +652,8 @@ window.Alpine = Alpine;
 			.then((text) => {
 				submitBtn.disabled = false;
 				submitBtn.innerHTML = origHtml || origText;
-				pemuHandleAddedToCart(
-					pemuParseWcResponse(text),
+				window.pemuHandleAddedToCart(
+					window.pemuParseWcResponse(text),
 					qty,
 					productName,
 					submitBtn
@@ -658,7 +662,7 @@ window.Alpine = Alpine;
 			.catch(() => {
 				submitBtn.disabled = false;
 				submitBtn.innerHTML = origHtml || origText;
-				pemuHandleAddedToCart(null, qty, productName, submitBtn);
+				window.pemuHandleAddedToCart(null, qty, productName, submitBtn);
 			});
 	});
 

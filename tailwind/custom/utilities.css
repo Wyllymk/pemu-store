@@ -798,7 +798,10 @@ a.added_to_cart.wc-forward:hover {
 	color: #cbd5e1 !important;
 	border-color: #475569 !important;
 }
-:is(.dark, .dark *) .woocommerce-cart-form .cart_item a[aria-label*="Remove"]:hover {
+:is(.dark, .dark *)
+	.woocommerce-cart-form
+	.cart_item
+	a[aria-label*="Remove"]:hover {
 	color: #ef4444 !important;
 	border-color: #fca5a5 !important;
 }
@@ -859,7 +862,9 @@ a.added_to_cart.wc-forward:hover {
 }
 
 /* Success notice [&_a]:text-brand-green must not bleed into cart item names in dark mode */
-:is(.dark, .dark *) .woocommerce-notices-wrapper .woocommerce-message a:not(.button) {
+:is(.dark, .dark *)
+	.woocommerce-notices-wrapper
+	.woocommerce-message
+	a:not(.button) {
 	color: #6db33f !important;
 }
-
