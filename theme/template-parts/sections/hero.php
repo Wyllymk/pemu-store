@@ -4,8 +4,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-$headline    = get_option( 'pemu_hero_headline',    'Performance Supplements. Kenyan Prices.' );
-$subheadline = get_option( 'pemu_hero_subheadline', 'Lab-tested protein, creatine, pre-workout & wellness essentials. Delivered countrywide, paid on M-Pesa.' );
+$headline    = get_option( 'pemu_hero_headline',    'Natural Health Supplements. Real Results.' );
+$subheadline = get_option( 'pemu_hero_subheadline', 'Supplements, vitamins and wellness products for energy, immunity, weight control and body enhancement. Authentic products, discreet delivery countrywide, paid on M-Pesa.' );
 $cta_primary = get_option( 'pemu_hero_cta_primary', 'Shop Now' );
 $cta_wa      = get_option( 'pemu_hero_cta_wa',      'Order via WhatsApp' );
 $badge       = get_option( 'pemu_hero_badge',       '100% Authentic · Discreet Shipping' );
@@ -20,7 +20,7 @@ $headline_1 = ! empty( $parts[1] ) ? $parts[1] : $headline;
 $headline_2 = ! empty( $parts[2] ) ? $parts[2] : '';
 ?>
 
-<section class="relative overflow-hidden min-h-[85vh] flex items-center" aria-labelledby="hero-heading">
+<section class="relative overflow-hidden min-h-0 lg:min-h-[85vh] flex items-center" aria-labelledby="hero-heading">
 	<!-- Background -->
 	<div class="absolute inset-0 -z-10" aria-hidden="true">
 		<div class="absolute inset-0 bg-gradient-to-br from-green-50 via-white to-white dark:from-slate-900 dark:via-slate-800 dark:to-slate-900"></div>
@@ -29,7 +29,7 @@ $headline_2 = ! empty( $parts[2] ) ? $parts[2] : '';
 		<div class="absolute -bottom-40 -left-40 w-[500px] h-[500px] rounded-full bg-brand-navy/15 blur-3xl"></div>
 	</div>
 
-	<div class="max-w-7xl mx-auto px-4 py-16 lg:py-24 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center w-full">
+	<div class="max-w-7xl mx-auto px-4 py-10 sm:py-16 lg:py-24 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center w-full">
 
 		<!-- Left: Copy -->
 		<div class="max-w-xl">
@@ -68,7 +68,7 @@ $headline_2 = ! empty( $parts[2] ) ? $parts[2] : '';
 			</div>
 
 			<!-- Social proof avatars -->
-			<div class="mt-10 flex items-center gap-4">
+			<div class="mt-10 flex items-center gap-4 pr-14 lg:pr-0">
 				<div class="flex -space-x-2.5" aria-hidden="true">
 					<?php
 					$avatars = [
@@ -108,17 +108,20 @@ $headline_2 = ! empty( $parts[2] ) ? $parts[2] : '';
 							     class="w-4/5 h-4/5 object-contain drop-shadow-2xl"
 							     loading="eager"
 							     fetchpriority="high">
-						<?php
+						            <?php
 						else :
 							$featured = function_exists( 'wc_get_products' ) ? wc_get_products( [ 'featured' => true, 'limit' => 1, 'status' => 'publish' ] ) : [];
-							if ( ! empty( $featured ) ) :
+							if ( ! empty( $featured ) && $featured[0]->get_image_id() ) :
 								$fp = $featured[0];
 								echo wp_get_attachment_image( $fp->get_image_id(), 'pemu-product-single', false, [
 									'class' => 'w-4/5 h-4/5 object-contain drop-shadow-2xl',
 									'alt'   => esc_attr( $fp->get_name() ),
+									'loading' => 'eager',
 								] );
 							else : ?>
-							<span class="text-[160px] drop-shadow-lg select-none">💪</span>
+							<img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/hero-supplements.webp' ) ); ?>"
+								alt="" width="1000" height="1000" loading="eager" fetchpriority="high" decoding="async"
+								class="w-full h-full object-contain p-6 sm:p-10" />
 							<?php endif;
 						endif; ?>
 					</div>

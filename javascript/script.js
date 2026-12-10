@@ -30,19 +30,28 @@ window.Alpine = Alpine;
 		html.classList.toggle('dark', isDark);
 		html.classList.toggle('light', !isDark);
 		html.setAttribute('data-theme', isDark ? 'dark' : 'light');
+		html.style.colorScheme = isDark ? 'dark' : 'light';
+		var meta = document.getElementById('pemu-theme-color');
+		if (meta) meta.setAttribute('content', isDark ? '#0f172a' : '#ffffff');
 	}
-	var saved = localStorage.getItem('pemu-theme') || 'light';
+	var saved = localStorage.getItem('pemu-theme') || 'system';
 	applyTheme(saved);
 	window
 		.matchMedia('(prefers-color-scheme: dark)')
 		.addEventListener('change', function () {
-			if ((localStorage.getItem('pemu-theme') || 'light') === 'system') {
+			if ((localStorage.getItem('pemu-theme') || 'system') === 'system') {
 				applyTheme('system');
+				window.dispatchEvent(
+					new CustomEvent('pemu:theme', { detail: 'system' })
+				);
 			}
 		});
 	window.pemuSetTheme = function (preference) {
 		localStorage.setItem('pemu-theme', preference);
 		applyTheme(preference);
+		window.dispatchEvent(
+			new CustomEvent('pemu:theme', { detail: preference })
+		);
 	};
 })();
 /* THEME_TOGGLE_END */

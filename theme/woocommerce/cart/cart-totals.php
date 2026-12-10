@@ -5,12 +5,11 @@
  */
 defined('ABSPATH') || exit;
 ?>
-<div
-    class="cart_totals bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden">
+<div class="cart_totals pemu-glass rounded-2xl overflow-hidden">
 
     <!-- Header -->
-    <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700 bg-gray-100 dark:bg-slate-800">
-        <h2 class="font-display font-bold text-lg text-slate-800 dark:text-slate-200">
+    <div class="px-6 py-4 border-b border-slate-900/10 dark:border-white/10">
+        <h2 class="font-display font-extrabold text-lg text-slate-800 dark:text-slate-100">
             <?php esc_html_e('Order Summary','woocommerce'); ?></h2>
     </div>
 
@@ -95,21 +94,21 @@ defined('ABSPATH') || exit;
         </div>
 
         <div class="mt-5 space-y-3">
-            <?php do_action('woocommerce_proceed_to_checkout'); ?>
-
             <a href="<?php echo esc_url(wc_get_checkout_url()); ?>"
-                class="block w-full text-center bg-brand-green hover:bg-brand-green-dark !text-white dark:!text-white font-bold py-4 rounded-xl shadow-md shadow-brand-green/30 transition-colors no-underline">
+                class="block w-full text-center bg-brand-green hover:bg-brand-green-dark !text-white dark:!text-white font-bold py-4 rounded-xl shadow-lg shadow-brand-green/25 transition-all duration-200 hover:-translate-y-0.5 no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2">
                 <?php esc_html_e('Proceed to Checkout','woocommerce'); ?>
             </a>
 
+            <?php do_action('woocommerce_proceed_to_checkout'); ?>
+
             <a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>"
-                class="block w-full text-center text-sm text-slate-600 dark:text-slate-300 hover:text-brand-green transition-colors py-2 no-underline">
+                class="block w-full text-center text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-green transition-colors py-2 no-underline">
                 ← <?php esc_html_e('Continue Shopping','pemu'); ?>
             </a>
         </div>
 
         <div
-            class="mt-5 pt-5 border-t border-slate-200 dark:border-slate-700 grid grid-cols-3 gap-2 text-center text-[10px] text-slate-500 dark:text-slate-400">
+            class="mt-5 pt-5 border-t border-slate-900/10 dark:border-white/10 grid grid-cols-3 gap-2 text-center text-[10px] font-semibold text-slate-600 dark:text-slate-400">
             <div>
                 <div class="text-lg mb-0.5">🔒</div>SSL Secured
             </div>

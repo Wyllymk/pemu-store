@@ -2,12 +2,12 @@
 /**
  * WooCommerce cart/cart.php — Pemu override
  * ALL WC hooks preserved.
- * @version 10.8.0
+ * @version 11.3.0
  */
 defined('ABSPATH') || exit;
 get_header();
 ?>
-<main id="main-content" class="min-h-screen bg-gray-100 dark:bg-slate-800">
+<main id="main-content" class="min-h-screen pemu-glass-bg">
     <div class="max-w-6xl mx-auto px-4 py-8">
 
         <h1 class="font-display font-extrabold text-3xl text-slate-800 dark:text-slate-200 mb-8">
@@ -35,7 +35,8 @@ get_header();
                     <?php foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item):
         $_product  = apply_filters('woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key);
         $product_id = apply_filters('woocommerce_cart_item_product_id', $cart_item['product_id'], $cart_item, $cart_item_key);
-        if (!$_product || !$_product->exists() || 0 >= $cart_item['quantity']) continue;
+        $visible    = apply_filters('woocommerce_cart_item_visible', true, $cart_item, $cart_item_key);
+        if (!$visible || !$_product || !$_product->exists() || 0 >= $cart_item['quantity']) continue;
 
         $product_permalink = apply_filters('woocommerce_cart_item_permalink', $_product->is_visible() ? $_product->get_permalink($cart_item) : '', $cart_item, $cart_item_key);
         $thumbnail         = apply_filters('woocommerce_cart_item_thumbnail', $_product->get_image('woocommerce_thumbnail'), $cart_item, $cart_item_key);
@@ -46,11 +47,11 @@ get_header();
       ?>
 
                     <div
-                        class="<?php echo esc_attr($row_class); ?> bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 sm:p-5 flex gap-4 transition-all duration-200 hover:border-brand-green/30">
+                        class="<?php echo esc_attr($row_class); ?> pemu-glass rounded-2xl p-4 sm:p-5 flex gap-4 transition-all duration-200 hover:border-brand-green/40">
 
                         <!-- Thumbnail -->
                         <div
-                            class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-gradient-to-br from-gray-100 dark:from-slate-800 to-white dark:to-slate-900 flex items-center justify-center">
+                            class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-white/80 dark:bg-slate-900/50 ring-1 ring-slate-900/5 dark:ring-white/10 flex items-center justify-center [&_img]:w-full [&_img]:h-full [&_img]:object-cover">
                             <?php if ($product_permalink): ?>
                             <a href="<?php echo esc_url($product_permalink); ?>" class="block w-full h-full">
                                 <?php echo $thumbnail; // phpcs:ignore ?>
@@ -73,7 +74,12 @@ get_header();
                                         class="font-semibold text-sm text-slate-800 dark:text-slate-200 leading-snug block"><?php echo wp_kses_post($product_name); ?></span>
                                     <?php endif; ?>
 
+                                    <?php do_action('woocommerce_after_cart_item_name', $cart_item, $cart_item_key); ?>
                                     <?php echo wc_get_formatted_cart_item_data($cart_item); // phpcs:ignore ?>
+                                    <?php if ($_product->is_on_backorder($cart_item['quantity'])): ?>
+                                    <p class="backorder_notification text-xs text-amber-600 dark:text-amber-400 mt-1">
+                                        <?php esc_html_e('Available on backorder', 'woocommerce'); ?></p>
+                                    <?php endif; ?>
 
                                     <?php if ($_product->get_sku()): ?>
                                     <span class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 block">SKU:
@@ -100,6 +106,7 @@ get_header();
 
                             <!-- Bottom row: qty + price -->
                             <div class="flex items-end justify-between mt-3 gap-3 flex-wrap">
+                                <?php ob_start(); ?>
                                 <div
                                     class="quantity inline-flex items-center border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-gray-100 dark:bg-slate-800">
                                     <button type="button"
@@ -117,11 +124,15 @@ get_header();
                                         class="w-9 h-10 flex items-center justify-center shrink-0 bg-none border-none text-base font-bold text-slate-500 dark:text-slate-400 cursor-pointer transition-colors hover:text-brand-green hover:bg-white dark:hover:bg-slate-800 leading-none pemu-qty-btn plus"
                                         data-action="plus" aria-label="Increase quantity">+</button>
                                 </div>
+                                <?php
+        $qty_input = ob_get_clean();
+        echo apply_filters('woocommerce_cart_item_quantity', $qty_input, $cart_item_key, $cart_item); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        ?>
 
-                                <div class="text-right">
-                                    <p class="text-[10px] text-slate-500 dark:text-slate-400">
-                                        <?php echo wp_kses_post($product_price); ?> each</p>
-                                    <p class="font-display font-bold text-brand-green text-base">
+                                <div class="text-right leading-tight">
+                                    <p class="text-[11px] text-slate-600 dark:text-slate-400 mb-0.5">
+                                        <?php echo wp_kses_post($product_price); ?> <span class="text-slate-500 dark:text-slate-500">each</span></p>
+                                    <p class="font-display font-extrabold text-brand-green text-base">
                                         <?php echo $product_subtotal; // phpcs:ignore ?></p>
                                 </div>
                             </div>
@@ -131,9 +142,9 @@ get_header();
                     <?php endforeach; ?>
 
                     <?php do_action('woocommerce_cart_contents'); ?>
+                    <?php do_action('woocommerce_after_cart_contents'); ?>
 
-                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5"
-                        x-data="{couponOpen: false}">
+                    <div class="pemu-glass rounded-2xl p-5" x-data="{couponOpen: false}">
                         <div class="flex flex-wrap gap-3 items-start">
                             <div class="flex-1 min-w-0">
                                 <button type="button" @click="couponOpen=!couponOpen"
@@ -180,14 +191,14 @@ get_header();
 
                 <!-- CART TOTALS -->
                 <div class="lg:sticky lg:top-24">
+                    <?php do_action('woocommerce_before_cart_collaterals'); ?>
                     <?php do_action('woocommerce_cart_collaterals'); ?>
                 </div>
 
             </div>
 
             <?php else: ?>
-            <div
-                class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-12 text-center">
+            <div class="pemu-glass rounded-2xl p-12 text-center">
                 <div
                     class="w-20 h-20 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-5">
                     <svg class="w-9 h-9 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor"

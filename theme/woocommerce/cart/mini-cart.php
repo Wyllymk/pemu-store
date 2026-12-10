@@ -2,7 +2,7 @@
 /**
  * WooCommerce — cart/mini-cart.php
  * Pemu override: styled mini-cart drawer content.
- * @version 10.0.0
+ * @version 11.2.2
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -20,7 +20,7 @@ if ( ! WC()->cart->is_empty() ) : ?>
 			$product_id = apply_filters( 'woocommerce_cart_item_product_id', $cart_item['product_id'], $cart_item, $cart_item_key );
 			$product_name = apply_filters( 'woocommerce_cart_item_name', $_product->get_name(), $cart_item, $cart_item_key );
 
-			if ( $_product && $_product->exists() && $cart_item['quantity'] > 0 && apply_filters( 'woocommerce_mini_cart_item_visible', true, $cart_item, $cart_item_key ) ) :
+			if ( $_product && $_product->exists() && $cart_item['quantity'] > 0 && apply_filters( 'woocommerce_widget_cart_item_visible', true, $cart_item, $cart_item_key ) ) :
 				$product_permalink = apply_filters( 'woocommerce_cart_item_permalink', $_product->is_visible() ? $_product->get_permalink( $cart_item ) : '', $cart_item, $cart_item_key );
 				$thumbnail         = apply_filters( 'woocommerce_cart_item_thumbnail', $_product->get_image( 'woocommerce_thumbnail' ), $cart_item, $cart_item_key );
 				$product_price     = apply_filters( 'woocommerce_cart_item_price', WC()->cart->get_product_price( $_product ), $cart_item, $cart_item_key );
@@ -56,6 +56,7 @@ if ( ! WC()->cart->is_empty() ) : ?>
                     <?php echo wc_get_formatted_cart_item_data( $cart_item ); // phpcs:ignore ?>
 
                     <div class="flex items-center gap-2 mt-2">
+                        <?php ob_start(); ?>
                         <div
                             class="inline-flex items-center border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
                             <button
@@ -69,6 +70,10 @@ if ( ! WC()->cart->is_empty() ) : ?>
                                 onclick="pemuUpdateCartQty('<?php echo esc_attr( $cart_item_key ); ?>', <?php echo (int)$cart_item['quantity']; ?> + 1)"
                                 aria-label="<?php esc_attr_e( 'Increase quantity', 'pemu' ); ?>">+</button>
                         </div>
+                        <?php
+                        $qty_html = ob_get_clean();
+                        echo apply_filters( 'woocommerce_widget_cart_item_quantity', $qty_html, $cart_item, $cart_item_key ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                        ?>
                         <span
                             class="font-display font-bold text-sm text-brand-green"><?php echo $product_subtotal; // phpcs:ignore ?></span>
                     </div>
@@ -105,6 +110,8 @@ if ( ! WC()->cart->is_empty() ) : ?>
             <?php echo WC()->cart->get_cart_subtotal(); // phpcs:ignore ?>
         </span>
     </div>
+
+    <?php do_action( 'woocommerce_widget_shopping_cart_total' ); ?>
 
     <?php do_action( 'woocommerce_widget_shopping_cart_before_buttons' ); ?>
 

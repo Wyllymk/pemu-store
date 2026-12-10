@@ -17,19 +17,17 @@ $tab_keys  = array_keys($product_tabs);
      x-data="{ activeTab: '<?php echo esc_js($first_tab); ?>' }">
 
     <?php /* ── Tab navigation ── */ ?>
-    <div class="flex gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-2xl mb-8 w-fit overflow-x-auto"
-         role="tablist">
+    <div class="flex gap-1 p-1 pemu-glass rounded-2xl mb-6 w-fit max-w-full overflow-x-auto"
+         role="tablist" aria-label="<?php esc_attr_e('Product information', 'pemu'); ?>">
         <?php foreach ($product_tabs as $key => $tab): ?>
         <button type="button"
                 id="tab-title-<?php echo esc_attr($key); ?>"
                 role="tab"
+                aria-selected="<?php echo $key === $first_tab ? 'true' : 'false'; ?>"
                 :aria-selected="activeTab === '<?php echo esc_js($key); ?>'"
                 aria-controls="tab-panel-<?php echo esc_attr($key); ?>"
                 @click="activeTab = '<?php echo esc_js($key); ?>'"
-                :class="activeTab === '<?php echo esc_js($key); ?>'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-200/80 dark:ring-slate-700'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-white/50 dark:hover:bg-slate-800/40'"
-                class="px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green <?php echo $key === $first_tab ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-200/80 dark:ring-slate-700' : 'text-slate-500 dark:text-slate-400'; ?>">
+                class="pemu-tab-button px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green">
             <?php echo esc_html(apply_filters('woocommerce_product_' . $key . '_tab_title', $tab['title'], $key)); ?>
         </button>
         <?php endforeach; ?>

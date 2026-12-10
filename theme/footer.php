@@ -99,15 +99,11 @@ $cart_count = ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart->get_cart_c
                     <li><a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>"
                             class="hover:text-brand-green transition-colors"><?php esc_html_e('All Products','pemu'); ?></a>
                     </li>
-                    <li><a href="<?php echo esc_url(get_term_link('body-enhancement-supplements','product_cat') ?: wc_get_page_permalink('shop')); ?>"
-                            class="hover:text-brand-green transition-colors"><?php esc_html_e('Body Enhancement','pemu'); ?></a>
+                    <?php foreach ( pemu_shop_categories( 4 ) as $cat ) : ?>
+                    <li><a href="<?php echo esc_url( $cat['url'] ); ?>"
+                            class="hover:text-brand-green transition-colors"><?php echo esc_html( $cat['name'] ); ?></a>
                     </li>
-                    <li><a href="<?php echo esc_url(get_term_link('supplements-and-vitamins','product_cat') ?: wc_get_page_permalink('shop')); ?>"
-                            class="hover:text-brand-green transition-colors"><?php esc_html_e('Supplements & Vitamins','pemu'); ?></a>
-                    </li>
-                    <li><a href="<?php echo esc_url(get_term_link('weight-control-supplements','product_cat') ?: wc_get_page_permalink('shop')); ?>"
-                            class="hover:text-brand-green transition-colors"><?php esc_html_e('Weight Control','pemu'); ?></a>
-                    </li>
+                    <?php endforeach; ?>
                 </ul>
             </div>
 
@@ -210,7 +206,7 @@ $cart_count = ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart->get_cart_c
 </button>
 
 <!-- Mobile bottom navigation -->
-<nav class="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700"
+<nav class="pemu-bottom-nav fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700"
     aria-label="<?php esc_attr_e('Mobile navigation','pemu'); ?>">
     <div class="grid grid-cols-4 h-[60px]">
         <?php

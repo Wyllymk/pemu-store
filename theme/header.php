@@ -5,24 +5,50 @@
     <meta charset="<?php bloginfo( 'charset' ); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="profile" href="https://gmpg.org/xfn/11">
-    <link rel="icon" type="image/png"
-        href="<?php echo get_template_directory_uri(); ?>/assets/favicon/favicon-16x16.png" sizes="16x16" />
-    <link rel="icon" type="image/png"
-        href="<?php echo get_template_directory_uri(); ?>/assets/favicon/favicon-32x32.png" sizes="32x32" />
-    <link rel="icon" type="image/svg+xml"
-        href="<?php echo get_template_directory_uri(); ?>/assets/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="<?php echo get_template_directory_uri(); ?>/assets/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180"
-        href="<?php echo get_template_directory_uri(); ?>/assets/favicon/apple-touch-icon.png" />
-    <meta name="apple-mobile-web-app-title" content="Wilson Devops" />
-    <meta name="application-name" content="Wilson Devops" />
-    <link rel="manifest" href="<?php echo get_template_directory_uri(); ?>/assets/favicon/site.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="<?php echo esc_url( get_template_directory_uri() . '/assets/favicon/favicon.svg' ); ?>" />
+    <link rel="icon" type="image/png" sizes="96x96" href="<?php echo esc_url( get_template_directory_uri() . '/assets/favicon/favicon-96x96.png' ); ?>" />
+    <link rel="shortcut icon" href="<?php echo esc_url( get_template_directory_uri() . '/assets/favicon/favicon.ico' ); ?>" />
+    <link rel="apple-touch-icon" sizes="180x180" href="<?php echo esc_url( get_template_directory_uri() . '/assets/favicon/apple-touch-icon.png' ); ?>" />
+    <meta name="apple-mobile-web-app-title" content="Pemu Ventures" />
+    <meta name="application-name" content="Pemu Ventures" />
+    <meta name="theme-color" content="#ffffff" id="pemu-theme-color" />
+    <link rel="manifest" href="<?php echo esc_url( get_template_directory_uri() . '/assets/favicon/site.webmanifest' ); ?>" />
     <?php wp_head(); ?>
 </head>
 
-<body
+    <body
     <?php body_class('min-h-screen antialiased bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-body'); ?>>
     <?php wp_body_open(); ?>
+
+    <a class="pemu-skip-link" href="#main-content"><?php esc_html_e( 'Skip to content', 'pemu' ); ?></a>
+
+    <!-- Branded page loader -->
+    <div id="pemu-loader" class="pemu-loader" aria-hidden="true">
+        <div class="pemu-loader__mark">
+            <svg viewBox="0 0 40 40" class="pemu-loader__logo" aria-hidden="true">
+                <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="none" stroke="#6DB33F" stroke-width="2.5" />
+                <polygon points="20,9 29,14.5 29,25.5 20,31 11,25.5 11,14.5" fill="#1E4D6B" />
+                <path d="M14.5 18 L20 24 L25.5 18" stroke="#6DB33F" stroke-width="2.5" fill="none"
+                    stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="pemu-loader__ring"></span>
+        </div>
+        <p class="pemu-loader__text"><?php esc_html_e( 'Pemu Ventures', 'pemu' ); ?></p>
+    </div>
+    <script>
+    (function () {
+        var el = document.getElementById('pemu-loader');
+        if (!el) return;
+        var hide = function () { el.classList.add('is-done'); };
+        if (document.readyState === 'complete') {
+            setTimeout(hide, 250);
+        } else {
+            window.addEventListener('load', function () { setTimeout(hide, 250); }, { once: true });
+        }
+        // Failsafe: never block the page.
+        setTimeout(hide, 2500);
+    })();
+    </script>
 
     <!-- Alpine global state -->
     <div id="pemu-app" x-data="{
@@ -32,11 +58,16 @@
        filtersOpen: false,
        scrolled: false,
        theme: localStorage.getItem('pemu-theme') || 'system',
-       setTheme(v){ this.theme=v; window.pemuSetTheme(v); },
+       setTheme(v){ this.theme=v; window.pemuSetTheme && window.pemuSetTheme(v); },
+       cycleTheme(){ const order=['light','dark','system']; this.setTheme(order[(order.indexOf(this.theme)+1)%3]); },
+       lockScroll(){ document.documentElement.classList.toggle('overflow-hidden', this.mobileMenuOpen || this.cartDrawerOpen); },
        init(){
          window.addEventListener('scroll', ()=>{ this.scrolled = window.scrollY>10; }, {passive:true});
+         this.$watch('mobileMenuOpen', ()=>this.lockScroll());
+         this.$watch('cartDrawerOpen', ()=>this.lockScroll());
        }
-     }" x-init="init()">
+     }" x-init="init()"
+    @keydown.escape.window="mobileMenuOpen=false; cartDrawerOpen=false; searchOpen=false">
 
         <!-- Toast notifications (Alpine-managed) -->
         <div x-data x-show="$store.cart.toastVisible" x-cloak x-transition:enter="transition ease-out duration-300"
@@ -81,8 +112,8 @@
         ?>
         <div x-data="{show:!localStorage.getItem('pemu-ann-v2')}" x-show="show" x-cloak
             class="bg-brand-navy text-white text-xs sm:text-sm">
-            <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center gap-3">
-                <p class="flex-1 text-center font-medium"><?php echo esc_html($ann); ?></p>
+            <div class="max-w-7xl mx-auto px-4 py-2 sm:py-2.5 flex items-center gap-2">
+                <p class="flex-1 text-center font-medium text-[11px] sm:text-sm leading-snug"><?php echo esc_html($ann); ?></p>
                 <button @click="show=false;localStorage.setItem('pemu-ann-v2','1')" aria-label="Dismiss"
                     class="shrink-0 opacity-60 hover:opacity-100 p-1 rounded transition-opacity">✕</button>
             </div>
@@ -104,10 +135,10 @@
                         <path d="M14.5 18 L20 24 L25.5 18" stroke="#6DB33F" stroke-width="2.5" fill="none"
                             stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
-                    <div class="hidden sm:flex flex-col leading-none">
-                        <span class="font-display font-extrabold text-[15px] text-slate-800 dark:text-slate-200">Pemu
+                    <div class="flex flex-col leading-none">
+                        <span class="font-display font-extrabold text-[13px] sm:text-[15px] text-slate-800 dark:text-slate-200">Pemu
                             Ventures</span>
-                        <span class="text-[9px] text-slate-500 dark:text-slate-400 font-medium tracking-wide">Your
+                        <span class="hidden sm:block text-[9px] text-slate-500 dark:text-slate-400 font-medium tracking-wide">Your
                             health,
                             Our priority.</span>
                     </div>
@@ -117,19 +148,19 @@
                 <nav class="hidden lg:flex items-center gap-0.5 ml-4" aria-label="Primary navigation">
                     <?php
                     $shop_url = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
-                    $cats = [
-                        $shop_url => 'All Products',
-                        get_term_link('body-enhancement-supplements','product_cat') ?: add_query_arg('product_cat','body-enhancement-supplements',$shop_url) => 'Body Enhancement',
-                        get_term_link('supplements-and-vitamins','product_cat')     ?: add_query_arg('product_cat','supplements-and-vitamins',$shop_url)     => 'Supplements & Vitamins',
-                        get_term_link('weight-control-supplements','product_cat')   ?: add_query_arg('product_cat','weight-control-supplements',$shop_url)   => 'Weight Control',
-                    ];
-                    foreach ($cats as $url => $label) :
-                        if (is_wp_error($url)) $url = $shop_url;
-                        $active = rtrim($_SERVER['REQUEST_URI'],'/') !== '' && strpos($_SERVER['REQUEST_URI'], parse_url((string)$url, PHP_URL_PATH)) !== false;
+                    $nav_items = [ [ 'url' => $shop_url, 'label' => __( 'All Products', 'pemu' ) ] ];
+                    foreach ( pemu_shop_categories( 4 ) as $cat ) {
+                        $nav_items[] = [ 'url' => $cat['url'], 'label' => $cat['name'] ];
+                    }
+                    $request_path = (string) wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ), PHP_URL_PATH );
+                    foreach ( $nav_items as $item ) :
+                        $url_path = (string) wp_parse_url( $item['url'], PHP_URL_PATH );
+                        $active   = '' !== $url_path && $request_path === rtrim( $url_path, '/' );
                     ?>
-                    <a href="<?php echo esc_url((string)$url); ?>"
-                        class="px-3 py-2 rounded-lg text-sm font-semibold transition-colors <?php echo $active ? 'text-brand-green bg-brand-green/8' : 'text-slate-800 dark:text-slate-200 hover:text-brand-green hover:bg-gray-100 dark:hover:bg-slate-800'; ?>">
-                        <?php echo esc_html($label); ?>
+                    <a href="<?php echo esc_url( $item['url'] ); ?>"
+                        class="px-3 py-2 rounded-lg text-sm font-semibold transition-colors <?php echo $active ? 'text-brand-green bg-brand-green/8' : 'text-slate-800 dark:text-slate-200 hover:text-brand-green hover:bg-gray-100 dark:hover:bg-slate-800'; ?>"
+                        <?php echo $active ? 'aria-current="page"' : ''; ?>>
+                        <?php echo esc_html( $item['label'] ); ?>
                     </a>
                     <?php endforeach; ?>
                 </nav>
@@ -177,6 +208,27 @@
                         </svg>
                     </button>
                 </div>
+
+                <!-- Theme cycle (mobile) -->
+                <button @click="cycleTheme()" :aria-label="'Theme: ' + theme" :title="'Theme: ' + theme"
+                    class="sm:hidden p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
+                    <svg x-show="theme==='light'" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="5" />
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
+                            stroke-linecap="round" />
+                    </svg>
+                    <svg x-show="theme==='dark'" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                    <svg x-show="theme==='system'" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="2" y="3" width="20" height="14" rx="2" />
+                        <path d="M8 21h8M12 17v4" stroke-linecap="round" />
+                    </svg>
+                </button>
 
                 <!-- Cart icon -->
                 <?php $cart_count = (function_exists('WC') && WC()->cart) ? WC()->cart->get_cart_contents_count() : 0; ?>
@@ -263,25 +315,25 @@
                     <?php
       $shop = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
       $mobile_links = [
-        home_url('/') => ['label'=>'Home','icon'=>'M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z'],
-        $shop => ['label'=>'All Products','icon'=>'M3 9h18l-2 11H5zM8 9V6a4 4 0 118 0v3'],
-        (get_term_link('body-enhancement-supplements','product_cat') ?: $shop) => ['label'=>'Body Enhancement','icon'=>'M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z'],
-        (get_term_link('supplements-and-vitamins','product_cat') ?: $shop) => ['label'=>'Supplements & Vitamins','icon'=>'M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18'],
-        (get_term_link('weight-control-supplements','product_cat') ?: $shop) => ['label'=>'Weight Control','icon'=>'M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3'],
-        home_url('/faq/') => ['label'=>'FAQ','icon'=>'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
-        wc_get_account_endpoint_url('dashboard') => ['label'=>'My Account','icon'=>'M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z'],
+        [ 'url' => home_url('/'), 'label' => __( 'Home', 'pemu' ), 'icon' => 'M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z', 'active' => is_front_page() ],
+        [ 'url' => $shop, 'label' => __( 'All Products', 'pemu' ), 'icon' => 'M3 9h18l-2 11H5zM8 9V6a4 4 0 118 0v3', 'active' => function_exists( 'is_shop' ) && is_shop() ],
       ];
-      foreach ($mobile_links as $url => $data) :
-        if (is_wp_error($url)) $url = $shop;
+      foreach ( pemu_shop_categories( 4 ) as $cat ) {
+        $mobile_links[] = [ 'url' => $cat['url'], 'label' => $cat['name'], 'icon' => 'M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82zM7 7h.01', 'active' => is_tax( 'product_cat', $cat['slug'] ) ];
+      }
+      $mobile_links[] = [ 'url' => home_url('/faq/'), 'label' => __( 'FAQ', 'pemu' ), 'icon' => 'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z', 'active' => is_page( 'faq' ) ];
+      $mobile_links[] = [ 'url' => wc_get_account_endpoint_url( 'dashboard' ), 'label' => __( 'My Account', 'pemu' ), 'icon' => 'M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z', 'active' => function_exists( 'is_account_page' ) && is_account_page() ];
+      foreach ( $mobile_links as $item ) :
       ?>
-                    <a href="<?php echo esc_url((string)$url); ?>" @click="mobileMenuOpen=false"
-                        class="flex items-center gap-3 px-3 py-3.5 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-brand-green transition-colors group">
+                    <a href="<?php echo esc_url( $item['url'] ); ?>" @click="mobileMenuOpen=false"
+                        class="flex items-center gap-3 px-3 py-3.5 rounded-xl text-sm font-semibold transition-colors group <?php echo $item['active'] ? 'text-brand-green bg-brand-green/8' : 'text-slate-800 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-brand-green'; ?>"
+                        <?php echo $item['active'] ? 'aria-current="page"' : ''; ?>>
                         <svg class="w-5 h-5 shrink-0 text-slate-500 dark:text-slate-400 group-hover:text-brand-green"
                             fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path d="<?php echo esc_attr($data['icon']); ?>" stroke-linecap="round"
+                            <path d="<?php echo esc_attr( $item['icon'] ); ?>" stroke-linecap="round"
                                 stroke-linejoin="round" />
                         </svg>
-                        <?php echo esc_html($data['label']); ?>
+                        <?php echo esc_html( $item['label'] ); ?>
                     </a>
                     <?php endforeach; ?>
                 </nav>

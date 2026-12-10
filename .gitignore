@@ -1,18 +1,13 @@
-# Ignore dependencies from npm and Composer:
-/node_modules
-/vendor
+node_modules/
+vendor/
+*.zip
 
-# Ignore generated JavaScript files:
-*.min.js
+# Compiled assets are built by CI (`npm run production`).
+theme/style.css
+theme/style-editor.css
+theme/js/*.min.js
 
-# Ignore generated CSS files:
-style.css
-style-editor.css
-style-editor-extra.css
-tailwind-intellisense.css
-
-# Ignore the generated zip file:
-pemu-ventures.zip
-
-# Ignore .DS_Store files from macOS:
 .DS_Store
+
+# Tailwind editor helper, not shipped.
+tailwind-intellisense.css

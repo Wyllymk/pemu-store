@@ -1,0 +1,126 @@
+name: CI
+
+# Every branch and every pull request. Tag pushes are handled by release.yml,
+# which runs its own verification before publishing.
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # A parse error is the one defect that guarantees a broken site after an
+  # update, and it costs seconds to catch.
+  syntax:
+    name: PHP syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Lint every theme PHP file
+        run: |
+          set -o pipefail
+          find theme -name '*.php' -print0 | xargs -0 -n1 -P4 php -l
+
+  # The release contract: this commit must be able to produce a zip that
+  # WordPress accepts and that contains the updater.
+  verify:
+    name: Build & verify theme ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Require the committed lockfile
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "::error::package-lock.json is missing from the repository. Run \`npm install\` and commit it so CI installs the same toolchain as a dev machine."
+            exit 1
+          fi
+
+      - name: Install Node dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build production assets
+        # theme/style.css and theme/js/*.min.js are not committed, so the build
+        # comes before the zip.
+        run: npm run production
+
+      - name: Bundle theme zip
+        run: npm run zip
+
+      - name: Verify bundled theme
+        run: |
+          set -euo pipefail
+
+          # Both readers below consume the archive to EOF on purpose. `grep -m1`
+          # and `grep -q` exit after the first match, which SIGPIPEs `unzip`;
+          # under `pipefail` that surfaces as exit 141 on a good bundle.
+          SLUG=pemu-ventures
+          VERSION=$(unzip -p "$SLUG".zip "$SLUG"/style.css | awk '/^Version:/{v=$2} END{print v}')
+          echo "Bundled theme version: ${VERSION:-<missing>}"
+          if [ -z "$VERSION" ]; then
+            echo "::error::Theme version missing from bundled style.css"
+            exit 1
+          fi
+
+          # The files WordPress needs to install the theme and keep updating it.
+          for file in \
+            "$SLUG"/functions.php \
+            "$SLUG"/inc/updater.php \
+            "$SLUG"/style.css \
+            "$SLUG"/js/script.min.js
+          do
+            if ! unzip -Z1 "$SLUG".zip | awk -v f="$file" '$0 == f { found = 1 } END { exit found ? 0 : 1 }'; then
+              echo "::error::$file is missing from the bundled zip"
+              exit 1
+            fi
+          done
+          echo "Bundled zip contains the loader, updater, stylesheet and minified JS."
+
+      - name: Upload theme zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pemu-ventures-zip
+          path: pemu-ventures.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  style:
+    name: Style & standards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Check formatting (prettier)
+        run: npx prettier --check tailwind javascript
+
+      - name: Lint JavaScript (eslint)
+        run: npx eslint javascript

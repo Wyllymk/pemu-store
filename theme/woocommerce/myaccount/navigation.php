@@ -15,7 +15,7 @@ $nav_icons = [
 	'customer-logout' => 'close',
 ];
 ?>
-<nav class="woocommerce-MyAccount-navigation bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden"
+<nav class="woocommerce-MyAccount-navigation pemu-glass rounded-2xl overflow-hidden"
      aria-label="<?php esc_attr_e( 'Account navigation', 'pemu' ); ?>">
 	<ul class="list-none p-2 m-0 space-y-0.5">
 		<?php foreach ( wc_get_account_menu_items() as $endpoint => $label ) :

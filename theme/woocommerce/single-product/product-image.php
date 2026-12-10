@@ -1,7 +1,8 @@
 <?php
 /**
  * WooCommerce single-product/product-image.php — Pemu override
- * @version 10.5.0
+ * Custom Alpine gallery. Core public filters kept in sync with WC 11.1.
+ * @version 11.1.0
  */
 defined('ABSPATH') || exit;
 global $product;
@@ -14,7 +15,7 @@ $large_size        = apply_filters('woocommerce_single_product_large_image_size'
 $thumb_size        = apply_filters('woocommerce_product_thumbnails_image_size', 'woocommerce_thumbnail');
 $columns           = apply_filters('woocommerce_product_thumbnails_columns', 4);
 
-$wrapper_classes = apply_filters('woocommerce_product_gallery_classes', array_filter([
+$wrapper_classes = apply_filters('woocommerce_single_product_image_gallery_classes', array_filter([
     'woocommerce-product-gallery',
     'woocommerce-product-gallery--' . ($post_thumbnail_id ? 'with-images' : 'without-images'),
     'woocommerce-product-gallery--columns-' . absint($columns),
@@ -74,6 +75,29 @@ $placeholder = wc_placeholder_img_src($large_size);
 
         <?php if (!empty($images)): ?>
         <?php foreach ($images as $idx => $img): ?>
+        <?php
+        // Build the image tag once, then pass it through the core filter (WC 11.1).
+        $img_tag = sprintf(
+            '<img src="%s" class="max-w-[86%%] max-h-[86%%] w-auto h-auto object-contain transition-transform duration-400 drop-shadow-lg hover:scale-105" alt="%s" title="%s" loading="%s" decoding="async" srcset="%s" sizes="%s" data-large_image="%s" data-large_image_width="%d" data-large_image_height="%d" data-id="%d" draggable="false">',
+            esc_url($img['medium_url']),
+            esc_attr($img['alt']),
+            esc_attr($img['caption'] ?: $img['alt']),
+            $idx === 0 ? 'eager' : 'lazy',
+            esc_attr($img['srcset']),
+            esc_attr($img['sizes']),
+            esc_url($img['large_url']),
+            (int)$img['large_w'],
+            (int)$img['large_h'],
+            (int)$img['id']
+        );
+        /**
+         * Filter the product image thumbnail HTML.
+         *
+         * @param string $html          Image HTML.
+         * @param int    $attachment_id Attachment ID.
+         */
+        $img_tag = apply_filters('woocommerce_single_product_image_thumbnail_html', $img_tag, $img['id']);
+        ?>
         <div class="absolute inset-0 flex items-center justify-center" x-show="activeIndex === <?php echo (int)$idx; ?>"
             x-transition:enter="transition-opacity duration-300" x-transition:enter-start="opacity-0"
             x-transition:enter-end="opacity-100"
@@ -81,15 +105,7 @@ $placeholder = wc_placeholder_img_src($large_size);
             @touchend.passive="handleSwipe($event)" role="group"
             aria-label="Image <?php echo $idx + 1; ?> of <?php echo $img_count; ?>">
             <div class="flex items-center justify-center w-full h-full">
-                <img src="<?php echo esc_url($img['medium_url']); ?>"
-                    class="max-w-[86%] max-h-[86%] w-auto h-auto object-contain transition-transform duration-400 drop-shadow-lg hover:scale-105"
-                    alt="<?php echo esc_attr($img['alt']); ?>"
-                    title="<?php echo esc_attr($img['caption'] ?: $img['alt']); ?>"
-                    loading="<?php echo $idx === 0 ? 'eager' : 'lazy'; ?>" decoding="async"
-                    srcset="<?php echo esc_attr($img['srcset']); ?>" sizes="<?php echo esc_attr($img['sizes']); ?>"
-                    data-large_image="<?php echo esc_url($img['large_url']); ?>"
-                    data-large_image_width="<?php echo (int)$img['large_w']; ?>"
-                    data-large_image_height="<?php echo (int)$img['large_h']; ?>" draggable="false">
+                <?php echo $img_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
             </div>
             <?php if ($img['caption']): ?>
             <p

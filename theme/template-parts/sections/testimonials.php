@@ -5,12 +5,12 @@
 defined( 'ABSPATH' ) || exit;
 
 $reviews = [
-	[ 'name' => 'James M.',  'loc' => 'Nairobi',   'avatar' => 'JM', 'color' => 'bg-brand-green',  'rating' => 5, 'title' => 'Best supplement store in Kenya',    'body' => 'Ordered Friday night, delivered Saturday morning. Quality is top tier. The protein powder mixes smoothly and the flavour is exactly as advertised. Pemu is now my only plug.' ],
-	[ 'name' => 'Aisha K.',  'loc' => 'Mombasa',   'avatar' => 'AK', 'color' => 'bg-brand-navy',   'rating' => 5, 'title' => 'Worth every shilling',              'body' => 'I was sceptical about ordering supplements online in Kenya but the packaging was discreet, products are legit and customer care on WhatsApp is outstanding. 10/10.' ],
-	[ 'name' => 'Steve W.',  'loc' => 'Kisumu',    'avatar' => 'SW', 'color' => 'bg-amber-500',    'rating' => 5, 'title' => 'Pre-workout is the real deal',       'body' => 'Pre-workout slaps. The energy is clean — no crash, no jitters. Customer service answered every question on WhatsApp within minutes. Will always come back.' ],
-	[ 'name' => 'Njeri K.',  'loc' => 'Nakuru',    'avatar' => 'NK', 'color' => 'bg-purple-500',   'rating' => 5, 'title' => 'Authentic & fast',                  'body' => 'Been burned by fake supplements before. Pemu is different — my creatine has the original seal and QR code matches. Delivery to Nakuru was next day. Impressed.' ],
-	[ 'name' => 'Brian O.',  'loc' => 'Nairobi',   'avatar' => 'BO', 'color' => 'bg-red-500',      'rating' => 5, 'title' => 'Gains are real 💪',                  'body' => 'Using Pemu\'s stack for 3 months — whey + creatine + multivitamin. Recovery is noticeably faster and I\'ve added 8kg to my bench. These products are genuine.' ],
-	[ 'name' => 'Fatuma A.', 'loc' => 'Mombasa',   'avatar' => 'FA', 'color' => 'bg-teal-500',     'rating' => 5, 'title' => 'Wellness supplements are top class', 'body' => 'Ordered the omega-3 and multivitamins. Packaging was beautiful and professional. Arrived on the same day. I\'ve now subscribed to a monthly reorder.' ],
+	[ 'name' => 'James M.',  'loc' => 'Nairobi',   'avatar' => 'JM', 'color' => 'bg-brand-green',  'rating' => 5, 'title' => 'Ordering is so easy',              'body' => 'Ordered on Friday night and the parcel arrived on Saturday morning. The products had the original seal and the price was fair. Pemu is now my first stop.' ],
+	[ 'name' => 'Aisha K.',  'loc' => 'Mombasa',   'avatar' => 'AK', 'color' => 'bg-brand-navy',   'rating' => 5, 'title' => 'Worth every shilling',              'body' => 'I was sceptical about ordering supplements online in Kenya, but the packaging was discreet and the products are genuine. Customer care on WhatsApp is outstanding.' ],
+	[ 'name' => 'Steve W.',  'loc' => 'Kisumu',    'avatar' => 'SW', 'color' => 'bg-amber-500',    'rating' => 5, 'title' => 'Fast replies on WhatsApp',           'body' => 'I asked a few questions before ordering and the team replied within minutes. The parcel reached Kisumu in two days. Will order again.' ],
+	[ 'name' => 'Njeri K.',  'loc' => 'Nakuru',    'avatar' => 'NK', 'color' => 'bg-purple-500',   'rating' => 5, 'title' => 'Authentic and fast',                 'body' => 'Been burned by fake supplements before. Pemu is different: the seal and the batch code match. Delivery to Nakuru was next day.' ],
+	[ 'name' => 'Brian O.',  'loc' => 'Nairobi',   'avatar' => 'BO', 'color' => 'bg-red-500',      'rating' => 5, 'title' => 'My monthly reorder',                 'body' => 'I take the multivitamin and the omega-3 every month. Ordering takes two minutes and the products always arrive on time.' ],
+	[ 'name' => 'Fatuma A.', 'loc' => 'Mombasa',   'avatar' => 'FA', 'color' => 'bg-teal-500',     'rating' => 5, 'title' => 'Nice packaging, real products',      'body' => 'The vitamin range is well priced and the parcel looked professional. I have recommended Pemu to my sisters.' ],
 ];
 ?>
 
@@ -18,7 +18,7 @@ $reviews = [
 	<div class="text-center mb-12">
 		<p class="text-xs font-bold tracking-widest uppercase text-brand-green mb-2"><?php esc_html_e( 'Customer Stories', 'pemu' ); ?></p>
 		<h2 id="reviews-heading" class="font-display font-extrabold text-3xl lg:text-4xl text-[#1a1a2e] dark:text-[#e8edf2]">
-			<?php esc_html_e( 'Real Reviews. Real Gains.', 'pemu' ); ?>
+			<?php esc_html_e( 'Real Reviews. Real Results.', 'pemu' ); ?>
 		</h2>
 		<!-- Aggregate rating display -->
 		<div class="mt-4 inline-flex items-center gap-3">

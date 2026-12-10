@@ -13,10 +13,10 @@ if (!$checkout->is_registration_enabled() && $checkout->is_registration_required
 
 get_header();
 ?>
-<main id="main-content" class="min-h-screen bg-gray-100 dark:bg-slate-800">
+<main id="main-content" class="min-h-screen pemu-glass-bg">
 
     <!-- Progress steps -->
-    <div class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+    <div class="pemu-glass border-b border-slate-900/10 dark:border-white/10">
         <div class="max-w-7xl mx-auto px-4 py-5">
             <ol class="list-none flex items-center justify-center gap-2 sm:gap-6 text-xs sm:text-sm"
                 aria-label="Checkout progress">
@@ -57,8 +57,7 @@ get_header();
                     <?php do_action('woocommerce_checkout_before_customer_details'); ?>
 
                     <!-- Contact -->
-                    <section
-                        class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6">
+                    <section class="pemu-glass rounded-2xl p-6">
                         <?php if (!is_user_logged_in() && $checkout->is_registration_enabled()): ?>
                         <div class="flex items-center justify-between mb-5">
                             <h2 class="font-display font-bold text-xl text-slate-800 dark:text-slate-200">Contact</h2>
@@ -77,55 +76,50 @@ get_header();
                     <?php do_action('woocommerce_checkout_after_customer_details'); ?>
                     <?php endif; ?>
 
-                    <!-- Delivery Note -->
-                    <?php if (apply_filters('woocommerce_enable_order_notes_field', 'yes' === get_option('woocommerce_enable_order_comments','yes'))): ?>
-                    <section
-                        class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6">
-                        <h2 class="font-display font-bold text-xl text-slate-800 dark:text-slate-200 mb-4">Delivery
-                            Notes <span
-                                class="text-slate-500 dark:text-slate-400 font-normal text-base">(optional)</span></h2>
-                        <?php foreach ($checkout->get_checkout_fields('order') as $key => $field): ?>
-                        <?php woocommerce_form_field($key, $field, $checkout->get_value($key)); ?>
-                        <?php endforeach; ?>
-                    </section>
-                    <?php endif; ?>
-
                 </div><!-- /left -->
 
                 <!-- RIGHT: SUMMARY + PAYMENT -->
                 <div class="space-y-5 lg:sticky lg:top-24">
 
                     <!-- Order review -->
-                    <div
-                        class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden">
-                        <div
-                            class="px-6 py-4 bg-gray-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-                            <h2 class="font-display font-bold text-lg text-slate-800 dark:text-slate-200">Order Summary
+                    <div class="pemu-glass rounded-2xl overflow-hidden">
+                        <div class="px-6 py-4 border-b border-slate-900/10 dark:border-white/10">
+                            <h2 class="font-display font-extrabold text-lg text-slate-900 dark:text-slate-100">Order Summary
                             </h2>
                         </div>
                         <div class="p-6" x-data="shippingMethods">
                             <?php do_action('woocommerce_checkout_before_order_review_heading'); ?>
+                            <?php /* Core prints the review table and the payment methods here. */ ?>
                             <?php do_action('woocommerce_checkout_order_review'); ?>
                         </div>
                     </div>
 
-                    <!-- Payment -->
-                    <div
-                        class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden">
-                        <div
-                            class="px-6 py-4 bg-gray-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-                            <h2 class="font-display font-bold text-lg text-slate-800 dark:text-slate-200">Payment Method
-                            </h2>
-                        </div>
-                        <div class="p-6">
-                            <?php do_action('woocommerce_review_order_before_payment'); ?>
-                            <?php do_action('woocommerce_checkout_payment'); ?>
-                            <?php do_action('woocommerce_review_order_after_payment'); ?>
+                    <!-- Trust badges -->
+                    <div class="pemu-glass rounded-2xl p-5">
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-4">
+                            <?php
+                            $pemu_badges = [
+                                [ 'icon' => 'lock',  'title' => __( 'SSL Secured', 'pemu' ),      'sub' => __( '256-bit encryption', 'pemu' ) ],
+                                [ 'icon' => 'refresh','title' => __( '7-Day Returns', 'pemu' ),   'sub' => __( 'Unopened items', 'pemu' ) ],
+                                [ 'icon' => 'check', 'title' => __( '100% Authentic', 'pemu' ),   'sub' => __( 'Lab tested', 'pemu' ) ],
+                                [ 'icon' => 'truck', 'title' => __( 'Fast Delivery', 'pemu' ),    'sub' => __( 'Same-day Nairobi', 'pemu' ) ],
+                            ];
+                            foreach ( $pemu_badges as $badge ) : ?>
+                            <div class="flex items-start gap-2.5">
+                                <span class="shrink-0 mt-0.5 w-8 h-8 rounded-full bg-brand-green/10 text-brand-green flex items-center justify-center">
+                                    <?php echo pemu_icon( $badge['icon'], [ 'class' => 'w-4 h-4' ] ); ?>
+                                </span>
+                                <span class="min-w-0">
+                                    <span class="block text-[13px] font-bold text-slate-800 dark:text-slate-100 leading-tight"><?php echo esc_html( $badge['title'] ); ?></span>
+                                    <span class="block text-[11px] text-slate-600 dark:text-slate-300 leading-tight mt-0.5"><?php echo esc_html( $badge['sub'] ); ?></span>
+                                </span>
+                            </div>
+                            <?php endforeach; ?>
                         </div>
                     </div>
 
                     <!-- Terms -->
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center leading-relaxed">
+                    <p class="text-[11px] text-slate-600 dark:text-slate-300 text-center leading-relaxed">
                         By placing your order you agree to our
                         <a href="<?php echo esc_url(get_privacy_policy_url() ?: '#'); ?>"
                             class="underline! hover:text-brand-green">Privacy Policy</a>.

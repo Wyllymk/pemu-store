@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 ?>
-<main id="main-content" class="min-h-screen bg-gray-100 dark:bg-slate-800">
+<main id="main-content" class="min-h-screen pemu-glass-bg">
 
 <style>
 /* My Account form styling — overrides WC default styles */
@@ -208,7 +208,7 @@ get_header();
 			<?php do_action( 'woocommerce_account_navigation' ); ?>
 		</div>
 
-		<div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 lg:p-8">
+		    <div class="pemu-glass-panel rounded-2xl p-6 lg:p-8">
 			<?php
 			do_action( 'woocommerce_account_content' );
 			?>

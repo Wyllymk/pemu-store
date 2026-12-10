@@ -2,38 +2,35 @@
 	"$schema": "https://schemas.wp.org/trunk/theme.json",
 	"version": 3,
 	"settings": {
+		"appearanceTools": true,
 		"color": {
+			"custom": true,
+			"defaultPalette": false,
 			"palette": [
-				{
-					"slug": "background",
-					"color": "#ffffff",
-					"name": "Background"
-				},
-				{
-					"slug": "foreground",
-					"color": "#404040",
-					"name": "Foreground"
-				},
-				{
-					"slug": "primary",
-					"color": "#b91c1c",
-					"name": "Primary"
-				},
-				{
-					"slug": "secondary",
-					"color": "#15803d",
-					"name": "Secondary"
-				},
-				{
-					"slug": "tertiary",
-					"color": "#0369a1",
-					"name": "Tertiary"
-				}
+				{ "slug": "background", "color": "#ffffff", "name": "Background" },
+				{ "slug": "foreground", "color": "#1e293b", "name": "Foreground" },
+				{ "slug": "primary", "color": "#6db33f", "name": "Brand Green" },
+				{ "slug": "secondary", "color": "#1e4d6b", "name": "Brand Navy" },
+				{ "slug": "tertiary", "color": "#f0f7e8", "name": "Accent Light" }
 			]
 		},
 		"layout": {
 			"contentSize": "40rem",
-			"wideSize": "60rem"
+			"wideSize": "80rem"
+		},
+		"typography": {
+			"fontFamilies": [
+				{
+					"slug": "display",
+					"name": "DM Sans",
+					"fontFamily": "\"DM Sans\", ui-sans-serif, system-ui, sans-serif"
+				},
+				{
+					"slug": "body",
+					"name": "Nunito",
+					"fontFamily": "\"Nunito\", ui-sans-serif, system-ui, sans-serif"
+				}
+			]
 		}
 	}
 }

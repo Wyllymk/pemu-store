@@ -60,7 +60,7 @@ $img_html = $img_id
 		'alt'    => esc_attr( $name ),
 		'loading'=> 'lazy',
 	] )
-	: '<span class="text-7xl select-none" aria-hidden="true">💊</span>';
+	: '<img src="' . esc_url( get_theme_file_uri( 'assets/images/fallback-product.webp' ) ) . '" class="w-full h-full object-contain p-4" alt="" width="800" height="800" loading="lazy" decoding="async" />';
 ?>
 
 <article class="group relative bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden hover:shadow-xl hover:shadow-black/5 hover:-translate-y-1 transition-all duration-300 flex flex-col">

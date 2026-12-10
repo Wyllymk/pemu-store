@@ -31,7 +31,7 @@
 	"devDependencies": {
 		"@_tw/typography": "^0.5.22",
 		"@angular-eslint/template-parser": "^21.3.1",
-		"@tailwindcss/postcss": "^4.2.2",
+		"@tailwindcss/postcss": "4.3.3",
 		"@wordpress/prettier-config": "^4.42.0",
 		"adm-zip": "^0.5.16",
 		"cross-env": "^10.1.0",
@@ -50,7 +50,7 @@
 		"postcss-nesting": "^14.0.0",
 		"prettier": "^3.8.1",
 		"prettier-plugin-tailwindcss": "^0.7.2",
-		"tailwindcss": "^4.2.2"
+		"tailwindcss": "4.3.3"
 	},
 	"dependencies": {
 		"@alpinejs/mask": "^3.15.12",

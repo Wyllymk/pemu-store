@@ -11,7 +11,7 @@ $tiktok_url    = get_option( 'pemu_social_tiktok', '#' );
 $ugc_cards = [
 	[ 'handle' => '@gymrat_ke',    'quote' => '"This whey is unreal 🔥 best I\'ve tried in Nairobi"', 'gradient' => 'from-pink-500 via-purple-600 to-brand-navy', 'views' => '42K' ],
 	[ 'handle' => '@aisha_fitness','quote' => '"Same-day delivery?? Pemu is the real deal 💯"',         'gradient' => 'from-orange-400 via-red-500 to-purple-700',  'views' => '28K' ],
-	[ 'handle' => '@ken_lifts',    'quote' => '"Creatine gains are insane, shukrani Pemu 💪"',          'gradient' => 'from-brand-navy via-blue-600 to-cyan-500',   'views' => '65K' ],
+	[ 'handle' => '@ken_lifts',    'quote' => '"Ordered on WhatsApp, delivered the next day 💪"',  'gradient' => 'from-brand-navy via-blue-600 to-cyan-500',   'views' => '65K' ],
 	[ 'handle' => '@nairobi_gym',  'quote' => '"Discreet packaging, no one knew 😂 10/10"',            'gradient' => 'from-emerald-500 via-brand-green to-teal-600','views' => '19K' ],
 ];
 ?>

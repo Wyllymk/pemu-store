@@ -14,12 +14,7 @@ function pemu_enqueue_assets(): void {
 	/* 1. Theme-toggle — INLINE in <head> to prevent FOUC (loaded via wp_head hook) */
 	wp_enqueue_style( 'pemu-css', get_stylesheet_uri(), array(), $ver );
 
-	wp_enqueue_style(
-        'pemu-google-fonts',
-        'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700;800&family=Nunito:wght@400;600;700&display=swap',
-        array(),
-        null
-    );
+	/* Fonts are self-hosted in assets/fonts and bundled into style.css. */
 	/* Single unified JS file — all Alpine components + WC bridge */
 	wp_enqueue_script( 'pemu-js', get_template_directory_uri() . '/js/script.min.js', array('jquery'), $ver, true );
 
@@ -45,25 +40,41 @@ function pemu_enqueue_assets(): void {
 	}
 }
 
-function pemu_font_preconnect() {
-    echo '<link rel="preconnect" href="https://fonts.googleapis.com">';
-    echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
+/* Preload the two self-hosted variable fonts for a faster first paint. */
+add_action( 'wp_head', 'pemu_font_preload', 1 );
+function pemu_font_preload(): void {
+	foreach ( [ 'dm-sans-latin.woff2', 'nunito-latin.woff2' ] as $font ) {
+		$path = get_theme_file_path( 'assets/fonts/' . $font );
+		if ( ! file_exists( $path ) ) {
+			continue;
+		}
+		printf(
+			'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
+			esc_url( get_theme_file_uri( 'assets/fonts/' . $font ) )
+		);
+	}
 }
-add_action('wp_head', 'pemu_font_preconnect', 1);
 
 /* Remove WC default CSS — Tailwind CDN handles all styling */
 add_filter( 'woocommerce_enqueue_styles', '__return_empty_array' );
 
-/* Inline theme-toggle in <head> before any paint (for FOUC prevention) */
+/* Inline theme boot in <head> before any paint (prevents a light/dark flash). */
 add_action( 'wp_head', 'pemu_inline_theme_toggle', 1 );
 function pemu_inline_theme_toggle(): void {
-	$path = get_theme_file_path( 'js/script.min.js' );
-	if ( file_exists( $path ) ) {
-		$content = file_get_contents( $path );
-		if ( preg_match( '#/\*\s*THEME_TOGGLE_START\s*\*/(.*?)/\*\s*THEME_TOGGLE_END\s*\*/#s', $content, $matches ) ) {
-			echo '<script id="pemu-theme-toggle">' . trim( $matches[1] ) . '</script>' . "\n"; // phpcs:ignore
-		}
-	}
+	?>
+<script id="pemu-theme-toggle">
+(function () {
+	var html = document.documentElement;
+	var pref = 'system';
+	try { pref = localStorage.getItem('pemu-theme') || 'system'; } catch (e) {}
+	var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+	html.classList.toggle('dark', isDark);
+	html.classList.toggle('light', !isDark);
+	html.setAttribute('data-theme', isDark ? 'dark' : 'light');
+	html.style.colorScheme = isDark ? 'dark' : 'light';
+})();
+</script>
+	<?php
 }
 
 /* Admin notice — outdated templates (safe version) */

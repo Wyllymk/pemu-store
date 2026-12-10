@@ -54,7 +54,13 @@
 	/**
 	 * Add your theme below:
 	 */
-	--color-brand-green: #6db33f;
-	--color-brand-green-dark: #559030;
+	/*
+	 * Brand green is dark enough for WCAG AA contrast with white text
+	 * (4.8:1) and for green text on a light background. The lighter tint is
+	 * for accents, icons and borders only.
+	 */
+	--color-brand-green: #4a7f28;
+	--color-brand-green-dark: #3a6420;
+	--color-brand-green-light: #6db33f;
 	--color-brand-navy: #1e4d6b;
 }

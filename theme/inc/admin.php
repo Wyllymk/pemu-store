@@ -134,12 +134,12 @@ function pemu_admin_settings_fields(): array {
 				'pemu_hero_headline' => [
 					'label'       => 'Hero Headline',
 					'type'        => 'text',
-					'default'     => 'Performance Supplements. Kenyan Prices.',
+					'default'     => 'Natural Health Supplements. Real Results.',
 				],
 				'pemu_hero_subheadline' => [
 					'label'       => 'Hero Sub-headline',
 					'type'        => 'textarea',
-					'default'     => 'Lab-tested protein, creatine, pre-workout & wellness essentials. Delivered countrywide, paid on M-Pesa.',
+					'default'     => 'Supplements, vitamins and wellness products for energy, immunity, weight control and body enhancement. Authentic products, discreet delivery countrywide, paid on M-Pesa.',
 				],
 				'pemu_hero_cta_primary' => [
 					'label'       => 'Primary CTA Text',

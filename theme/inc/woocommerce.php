@@ -21,6 +21,10 @@ add_action( 'wp_enqueue_scripts', function() {
 /* 2. BREADCRUMB – remove from default hook; our templates output it manually */
 remove_action( 'woocommerce_before_main_content', 'woocommerce_breadcrumb', 20 );
 
+/* 2a. TOOLBAR – archive-product.php renders its own result count and sort menu */
+remove_action( 'woocommerce_before_shop_loop', 'woocommerce_result_count', 20 );
+remove_action( 'woocommerce_before_shop_loop', 'woocommerce_catalog_ordering', 30 );
+
 /* 2b. NOTICES – remove default placement (above breadcrumb on single product);
  * our single-product.php manually calls woocommerce_output_all_notices after breadcrumb */
 remove_action( 'woocommerce_before_single_product', 'woocommerce_output_all_notices', 10 );
@@ -37,7 +41,7 @@ add_filter( 'woocommerce_sale_flash', function( $html, $post, $product ){
     $reg = (float)$product->get_regular_price();
     $sal = (float)$product->get_sale_price();
     $pct = ($reg>0&&$sal>0) ? ' -'.round((($reg-$sal)/$reg)*100).'%' : '';
-    return '<span class="inline-flex items-center gap-0.5 bg-red-500 text-white text-[10px] font-black tracking-wide px-2.5 py-1 rounded-full shadow-sm shadow-red-500/30 uppercase">SALE'.esc_html($pct).'</span>';
+    return '<span class="inline-flex items-center gap-0.5 bg-red-600 text-white text-[10px] font-black tracking-wide px-2.5 py-1 rounded-full shadow-sm shadow-red-500/30 uppercase">SALE'.esc_html($pct).'</span>';
 }, 10, 3 );
 
 /* 5. CART FRAGMENTS */
@@ -77,16 +81,100 @@ add_filter( 'woocommerce_form_field_args', function( array $args, string $key ):
     return $args;
 }, 10, 2 );
 
-add_filter( 'woocommerce_checkout_fields', function( array $fields ): array {
-    if ( isset($fields['billing']['billing_phone']) ) {
-        $fields['billing']['billing_phone']['placeholder']       = '0707 551 484';
-        $fields['billing']['billing_phone']['custom_attributes'] = ['inputmode'=>'tel','autocomplete'=>'tel'];
+/*
+ * Keep the checkout short: first name, last name, county, email, phone and an
+ * optional street address. Country stays as a hidden field set to Kenya so
+ * shipping, taxes and payment gateways still have what they need.
+ */
+add_filter( 'woocommerce_checkout_fields', 'pemu_simplify_checkout_fields', 20 );
+function pemu_simplify_checkout_fields( array $fields ): array {
+    $billing = $fields['billing'] ?? [];
+    $keep    = [];
+
+    $order = [ 'billing_first_name', 'billing_last_name', 'billing_email', 'billing_phone', 'billing_city', 'billing_address_1' ];
+
+    foreach ( $order as $key ) {
+        if ( ! isset( $billing[ $key ] ) ) {
+            continue;
+        }
+        $keep[ $key ] = $billing[ $key ];
+        $keep[ $key ]['class'] = [ 'form-row-wide' ];
     }
-    if ( isset($fields['billing']['billing_email']) ) {
-        $fields['billing']['billing_email']['custom_attributes'] = ['inputmode'=>'email','autocomplete'=>'email'];
+
+    /* Explicit priorities set the visual order of the short form. */
+    $priorities = [
+        'billing_first_name' => 10,
+        'billing_last_name'  => 20,
+        'billing_city'       => 30,
+        'billing_email'      => 40,
+        'billing_phone'      => 50,
+        'billing_address_1'  => 60,
+    ];
+    foreach ( $priorities as $key => $priority ) {
+        if ( isset( $keep[ $key ] ) ) {
+            $keep[ $key ]['priority'] = $priority;
+        }
     }
+
+    if ( isset( $keep['billing_first_name'] ) ) {
+        $keep['billing_first_name']['class']       = [ 'form-row-first' ];
+        $keep['billing_first_name']['placeholder'] = __( 'e.g. Jane', 'pemu' );
+    }
+    if ( isset( $keep['billing_last_name'] ) ) {
+        $keep['billing_last_name']['class']       = [ 'form-row-last' ];
+        $keep['billing_last_name']['placeholder'] = __( 'e.g. Wanjiku', 'pemu' );
+    }
+    if ( isset( $keep['billing_email'] ) ) {
+        $keep['billing_email']['placeholder']       = __( 'you@example.com', 'pemu' );
+        $keep['billing_email']['custom_attributes'] = [ 'inputmode' => 'email', 'autocomplete' => 'email' ];
+    }
+    if ( isset( $keep['billing_phone'] ) ) {
+        $keep['billing_phone']['label']             = __( 'Phone number', 'pemu' );
+        $keep['billing_phone']['placeholder']       = __( '07XX XXX XXX', 'pemu' );
+        $keep['billing_phone']['required']          = true;
+        $keep['billing_phone']['custom_attributes'] = [ 'inputmode' => 'tel', 'autocomplete' => 'tel' ];
+    }
+    if ( isset( $keep['billing_city'] ) ) {
+        $keep['billing_city']['label']       = __( 'County', 'pemu' );
+        $keep['billing_city']['placeholder'] = __( 'e.g. Nairobi', 'pemu' );
+        $keep['billing_city']['required']    = true;
+    }
+    if ( isset( $keep['billing_address_1'] ) ) {
+        $keep['billing_address_1']['label']       = __( 'Street address', 'pemu' );
+        $keep['billing_address_1']['placeholder'] = __( 'House number, street or landmark', 'pemu' );
+        $keep['billing_address_1']['required']    = false;
+    }
+
+    if ( isset( $billing['billing_country'] ) ) {
+        $country                    = $billing['billing_country'];
+        $country['type']            = 'hidden';
+        $country['required']        = false;
+        $country['label']           = '';
+        $country['class']           = [];
+        $country['default']         = 'KE';
+        $country['custom_attributes'] = [ 'value' => 'KE' ];
+        $keep['billing_country']    = $country;
+    }
+
+    $fields['billing'] = $keep;
+
+    /* No separate shipping form: the order ships to the billing details. */
+    $fields['shipping'] = [];
+
     return $fields;
-});
+}
+
+/* The order ships to the billing details, so no separate shipping form. */
+add_filter( 'woocommerce_ship_to_billing_address_only', '__return_true' );
+
+add_filter( 'default_checkout_billing_country', fn() => 'KE' );
+add_filter( 'default_checkout_shipping_country', fn() => 'KE' );
+add_filter( 'woocommerce_checkout_get_value', function ( $value, $input ) {
+    if ( 'billing_country' === $input && '' === $value ) {
+        return 'KE';
+    }
+    return $value;
+}, 10, 2 );
 
 /* 8. CHECKOUT: Style order review table + state/country selects */
 add_action( 'woocommerce_review_order_before_cart_contents', function() {
@@ -208,10 +296,7 @@ add_action( 'woocommerce_review_order_before_cart_contents', function() {
 <?php
 });
 
-/* 9. TRUST BADGES IN CHECKOUT */
-add_action( 'woocommerce_review_order_after_payment', function(){
-    get_template_part('template-parts/components/trust-badges');
-});
+/* 9. TRUST BADGES IN CHECKOUT are printed by checkout/form-checkout.php. */
 
 /* 9. WHATSAPP BUTTON ON PRODUCT PAGE */
 /* Open flex row before qty input */
@@ -346,290 +431,6 @@ a.added_to_cart.wc-forward:hover {
     background: #3a7090 !important;
 }
 
-/* ── Product Reviews tab styling ── */
-.woocommerce-Tabs-panel--reviews #reviews {
-    max-width: 100%;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews h2.woocommerce-Reviews-title {
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: #1e293b;
-    margin-bottom: 0.5rem;
-}
-
-.dark .woocommerce-Tabs-panel--reviews #reviews h2.woocommerce-Reviews-title {
-    color: #e2e8f0;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .star-rating {
-    display: flex;
-    gap: 2px;
-    color: #f59e0b;
-    font-size: 0.875rem;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .commentlist {
-    list-style: none;
-    padding: 0;
-    margin: 1.5rem 0;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .commentlist li.comment {
-    padding: 1.25rem;
-    margin-bottom: 1rem;
-    background: #f8fafc;
-    border-radius: 1rem;
-    border: 1px solid #e2e8f0;
-}
-
-.dark .woocommerce-Tabs-panel--reviews #reviews .commentlist li.comment {
-    background: #1e293b;
-    border-color: #334155;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .commentlist li.comment .comment-text {
-    margin: 0;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .commentlist li.comment .comment-text .meta {
-    font-size: 0.8125rem;
-    color: #64748b;
-}
-
-.dark .woocommerce-Tabs-panel--reviews #reviews .commentlist li.comment .comment-text .meta {
-    color: #94a3b8;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .commentlist li.comment .description p {
-    margin: 0.5rem 0 0;
-    font-size: 0.9375rem;
-    color: #334155;
-    line-height: 1.6;
-}
-
-.dark .woocommerce-Tabs-panel--reviews #reviews .commentlist li.comment .description p {
-    color: #cbd5e1;
-}
-
-/* Review form */
-.woocommerce-Tabs-panel--reviews #reviews #review_form_wrapper {
-    margin-top: 2rem;
-    padding-top: 2rem;
-    border-top: 1px solid #e2e8f0;
-}
-
-.dark .woocommerce-Tabs-panel--reviews #reviews #review_form_wrapper {
-    border-color: #334155;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews #review_form_wrapper .comment-reply-title {
-    font-size: 1.125rem;
-    font-weight: 700;
-    color: #1e293b;
-    display: block;
-    margin-bottom: 1rem;
-}
-
-.dark .woocommerce-Tabs-panel--reviews #reviews #review_form_wrapper .comment-reply-title {
-    color: #e2e8f0;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .comment-form-rating {
-    margin-bottom: 1rem;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .comment-form-rating label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #334155;
-    display: block;
-    margin-bottom: 0.375rem;
-}
-
-.dark .woocommerce-Tabs-panel--reviews #reviews .comment-form-rating label {
-    color: #cbd5e1;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .comment-form-rating .stars {
-    display: inline-flex;
-    gap: 4px;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .comment-form-rating .stars a {
-    color: #cbd5e1;
-    font-size: 1.25rem;
-    text-decoration: none;
-    transition: color 0.15s;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .comment-form-rating .stars a.active,
-.woocommerce-Tabs-panel--reviews #reviews .comment-form-rating .stars a:hover {
-    color: #f59e0b;
-}
-
-.dark .woocommerce-Tabs-panel--reviews #reviews .comment-form-rating .stars a {
-    color: #475569;
-}
-
-.dark .woocommerce-Tabs-panel--reviews #reviews .comment-form-rating .stars a.active,
-.dark .woocommerce-Tabs-panel--reviews #reviews .comment-form-rating .stars a:hover {
-    color: #fbbf24;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .comment-form-comment label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #334155;
-    display: block;
-    margin-bottom: 0.375rem;
-}
-
-.dark .woocommerce-Tabs-panel--reviews #reviews .comment-form-comment label {
-    color: #cbd5e1;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .comment-form-comment textarea {
-    width: 100%;
-    padding: 12px 16px;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    font-size: 14px;
-    line-height: 1.6;
-    color: #1e293b;
-    background: #f8fafc;
-    min-height: 120px;
-    transition: border-color 0.15s;
-}
-
-.dark .woocommerce-Tabs-panel--reviews #reviews .comment-form-comment textarea {
-    background: #1e293b;
-    border-color: #334155;
-    color: #e2e8f0;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .comment-form-comment textarea:focus {
-    border-color: #6DB33F;
-    outline: none;
-}
-
-/* Submit button */
-.woocommerce-Tabs-panel--reviews #reviews .submit-review-btn,
-.woocommerce-Tabs-panel--reviews #reviews .form-submit input#submit {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 0.5rem !important;
-    padding: 0.75rem 2rem !important;
-    font-size: 0.875rem !important;
-    font-weight: 700 !important;
-    line-height: 1 !important;
-    border: none !important;
-    border-radius: 0.75rem !important;
-    background: #6DB33F !important;
-    color: #fff !important;
-    cursor: pointer !important;
-    transition: all 0.2s ease !important;
-    box-shadow: 0 4px 12px rgba(109, 179, 63, 0.3) !important;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .submit-review-btn:hover,
-.woocommerce-Tabs-panel--reviews #reviews .form-submit input#submit:hover {
-    background: #5a9e32 !important;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(109, 179, 63, 0.4) !important;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .comment-respond .form-submit {
-    margin-top: 1rem;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews p.comment-form-author,
-.woocommerce-Tabs-panel--reviews #reviews p.comment-form-email {
-    margin-bottom: 1rem;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews p.comment-form-author label,
-.woocommerce-Tabs-panel--reviews #reviews p.comment-form-email label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #334155;
-    display: block;
-    margin-bottom: 0.375rem;
-}
-
-.dark .woocommerce-Tabs-panel--reviews #reviews p.comment-form-author label,
-.dark .woocommerce-Tabs-panel--reviews #reviews p.comment-form-email label {
-    color: #cbd5e1;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews p.comment-form-author input,
-.woocommerce-Tabs-panel--reviews #reviews p.comment-form-email input {
-    width: 100%;
-    max-width: 400px;
-    padding: 10px 14px;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    font-size: 14px;
-    color: #1e293b;
-    background: #f8fafc;
-    transition: border-color 0.15s;
-}
-
-.dark .woocommerce-Tabs-panel--reviews #reviews p.comment-form-author input,
-.dark .woocommerce-Tabs-panel--reviews #reviews p.comment-form-email input {
-    background: #1e293b;
-    border-color: #334155;
-    color: #e2e8f0;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews p.comment-form-author input:focus,
-.woocommerce-Tabs-panel--reviews #reviews p.comment-form-email input:focus {
-    border-color: #6DB33F;
-    outline: none;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .comment-form-cookies-consent {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .comment-form-cookies-consent label {
-    font-size: 0.8125rem;
-    color: #64748b;
-    cursor: pointer;
-}
-
-.dark .woocommerce-Tabs-panel--reviews #reviews .comment-form-cookies-consent label {
-    color: #94a3b8;
-}
-
-.woocommerce-Tabs-panel--reviews #reviews .comment-form-cookies-consent input[type="checkbox"] {
-    width: 1rem;
-    height: 1rem;
-    border-radius: 4px;
-    border: 1px solid #cbd5e1;
-    accent-color: #6DB33F;
-}
-
-/* No reviews yet message */
-.woocommerce-Tabs-panel--reviews #reviews .woocommerce-noreviews {
-    padding: 1rem 1.25rem;
-    background: #f8fafc;
-    border-radius: 12px;
-    border: 1px dashed #e2e8f0;
-    font-size: 0.875rem;
-    color: #64748b;
-    text-align: center;
-}
-
-.dark .woocommerce-Tabs-panel--reviews #reviews .woocommerce-noreviews {
-    background: #1e293b;
-    border-color: #334155;
-    color: #94a3b8;
-}
 </style>
 <?php
 }, 99 );
@@ -687,4 +488,64 @@ function pemu_ajax_remove_cart_item(): void {
         WC()->cart->remove_cart_item( $key );
     }
     WC_AJAX::get_refreshed_fragments();
+}
+/* 12. CHECKOUT: Ways to pay card under the payment methods */
+add_action( 'woocommerce_review_order_before_submit', 'pemu_checkout_payment_methods_note', 5 );
+/**
+ * Lists the shop payment methods under the payment box.
+ *
+ * @return void
+ */
+function pemu_checkout_payment_methods_note(): void {
+	if ( ! apply_filters( 'pemu_show_payment_methods_note', true ) ) {
+		return;
+	}
+
+	$methods = array(
+		array(
+			'icon'  => 'M-Pesa',
+			'title' => __( 'M-Pesa', 'pemu' ),
+			'text'  => __( 'STK push or Paybill. Paybill number is shown when you choose M-Pesa.', 'pemu' ),
+		),
+		array(
+			'icon'  => 'Bank',
+			'title' => __( 'Bank transfer', 'pemu' ),
+			'text'  => __( 'Pay into our National Bank account. We ship after the money clears.', 'pemu' ),
+		),
+		array(
+			'icon'  => 'COD',
+			'title' => __( 'Cash on delivery', 'pemu' ),
+			'text'  => __( 'Available in selected Nairobi areas. Pay when the package arrives.', 'pemu' ),
+		),
+	);
+	?>
+	<div class="mt-4 mb-4 rounded-2xl border border-slate-200/70 dark:border-white/10 bg-white/60 dark:bg-slate-900/40 p-4">
+		<p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+			<?php esc_html_e( 'Ways to pay', 'pemu' ); ?>
+		</p>
+		<ul class="space-y-2.5">
+			<?php foreach ( $methods as $method ) : ?>
+			<li class="flex items-start gap-2.5">
+				<span class="shrink-0 mt-0.5 inline-flex items-center justify-center rounded-md bg-brand-green/10 text-brand-green dark:text-brand-green-light text-[9px] font-bold px-1.5 py-1 min-w-[38px]">
+					<?php echo esc_html( $method['icon'] ); ?>
+				</span>
+				<span class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+					<strong class="text-slate-800 dark:text-slate-100 font-semibold"><?php echo esc_html( $method['title'] ); ?></strong>
+					&mdash; <?php echo esc_html( $method['text'] ); ?>
+				</span>
+			</li>
+			<?php endforeach; ?>
+		</ul>
+		<?php if ( function_exists( 'pemu_whatsapp_url' ) ) : ?>
+		<p class="mt-3 pt-3 border-t border-slate-200/70 dark:border-white/10 text-xs text-slate-500 dark:text-slate-400">
+			<?php esc_html_e( 'Prefer WhatsApp?', 'pemu' ); ?>
+			<a href="<?php echo esc_url( pemu_whatsapp_url( __( 'Hi Pemu Ventures! I need help paying for my order.', 'pemu' ) ) ); ?>"
+			   target="_blank" rel="noopener noreferrer"
+			   class="font-semibold text-brand-green dark:text-brand-green-light underline">
+				<?php esc_html_e( 'Order or ask us here', 'pemu' ); ?>
+			</a>
+		</p>
+		<?php endif; ?>
+	</div>
+	<?php
 }

@@ -89,6 +89,79 @@ function pemu_icon( string $name, array $attrs = [] ): string {
 }
 
 // -----------------------------------------------------------------
+// Safe Category / Term URL
+// -----------------------------------------------------------------
+/**
+ * Return a term archive URL, or a fallback when the term does not exist.
+ *
+ * get_term_link() returns WP_Error for a missing term. Passing that object
+ * into array keys or esc_url() causes a fatal error, so always resolve
+ * category links through this helper.
+ *
+ * @param string $slug     Term slug.
+ * @param string $taxonomy Taxonomy name.
+ * @return string          Term URL or shop URL.
+ */
+function pemu_term_url( string $slug, string $taxonomy = 'product_cat' ): string {
+	$term = get_term_by( 'slug', $slug, $taxonomy );
+	$link = $term ? get_term_link( $term ) : '';
+
+	if ( ! $link || is_wp_error( $link ) ) {
+		$link = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' );
+	}
+
+	return esc_url( $link );
+}
+
+// -----------------------------------------------------------------
+// Shop Category Menu Items (dynamic)
+// -----------------------------------------------------------------
+/**
+ * Return top-level product categories for navigation menus.
+ *
+ * The theme has no hard-coded category slugs, so any store (including the
+ * live site) shows its own categories and never links to a missing term.
+ *
+ * @param int $limit Maximum number of categories.
+ * @return array[] Each item: slug, name, url, count.
+ */
+function pemu_shop_categories( int $limit = 4 ): array {
+	if ( ! taxonomy_exists( 'product_cat' ) ) {
+		return [];
+	}
+
+	$terms = get_terms( [
+		'taxonomy'   => 'product_cat',
+		'hide_empty' => true,
+		'parent'     => 0,
+		'number'     => max( 1, $limit ),
+		'orderby'    => 'count',
+		'order'      => 'DESC',
+		'exclude'    => array_filter( [ (int) get_option( 'default_product_cat' ) ] ),
+	] );
+
+	if ( is_wp_error( $terms ) || empty( $terms ) ) {
+		return [];
+	}
+
+	$items = [];
+	foreach ( $terms as $term ) {
+		$link = get_term_link( $term );
+		if ( is_wp_error( $link ) ) {
+			continue;
+		}
+		$items[] = [
+			'slug'  => $term->slug,
+			'name'  => $term->name,
+			'url'   => $link,
+			'count' => (int) $term->count,
+		];
+	}
+
+	return $items;
+}
+
+// -----------------------------------------------------------------
 // CSS Class Builder
 // -----------------------------------------------------------------
 /**
@@ -219,3 +292,35 @@ function pemu_get_part( string $slug, ?string $name = null, array $args = [] ): 
 function pemu_format_price( $amount ): string {
 	return 'KES ' . number_format( (float) $amount, 0, '.', ',' );
 }
+
+// -----------------------------------------------------------------
+// WhatsApp contact shortcode
+// -----------------------------------------------------------------
+/**
+ * Prints the WhatsApp number from Settings as a clickable chat link.
+ *
+ * Product descriptions use `[pemu_whatsapp_number]`, so the number always
+ * follows Settings → WhatsApp Number and never goes stale in the content.
+ *
+ * @return string Link markup.
+ */
+function pemu_whatsapp_number_shortcode(): string {
+	$raw    = (string) get_option( 'pemu_whatsapp_number', '254707551484' );
+	$digits = preg_replace( '/[^0-9]/', '', $raw );
+	$digits = $digits ? $digits : '254707551484';
+
+	/* Show local Kenyan format: 254707551484 -> 0707 551 484. */
+	if ( 0 === strpos( $digits, '254' ) && 12 === strlen( $digits ) ) {
+		$local   = '0' . substr( $digits, 3 );
+		$display = substr( $local, 0, 4 ) . ' ' . substr( $local, 4, 3 ) . ' ' . substr( $local, 7 );
+	} else {
+		$display = $digits;
+	}
+
+	return sprintf(
+		'<a href="%1$s" target="_blank" rel="noopener noreferrer" class="font-semibold underline">%2$s</a>',
+		esc_url( pemu_whatsapp_url( 'Hi Pemu Ventures! I would like to order this product.' ) ),
+		esc_html( $display )
+	);
+}
+add_shortcode( 'pemu_whatsapp_number', 'pemu_whatsapp_number_shortcode' );

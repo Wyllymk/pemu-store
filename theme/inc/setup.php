@@ -148,6 +148,26 @@ add_action( 'wp_default_scripts', function( \WP_Scripts $scripts ): void {
 } );
 
 // -----------------------------------------------------------------
+// Security headers
+// -----------------------------------------------------------------
+add_action( 'send_headers', 'pemu_security_headers' );
+function pemu_security_headers(): void {
+	if ( is_admin() || wp_doing_ajax() ) {
+		return;
+	}
+
+	header( 'X-Content-Type-Options: nosniff' );
+	header( 'X-Frame-Options: SAMEORIGIN' );
+	header( 'Referrer-Policy: strict-origin-when-cross-origin' );
+	header( 'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self)' );
+	header( 'Cross-Origin-Opener-Policy: same-origin-allow-popups' );
+
+	if ( is_ssl() ) {
+		header( 'Strict-Transport-Security: max-age=31536000; includeSubDomains' );
+	}
+}
+
+// -----------------------------------------------------------------
 // Content width (for embeds, etc.)
 // -----------------------------------------------------------------
 if ( ! isset( $content_width ) ) {
