@@ -78,6 +78,7 @@ file_put_contents(WP_CONTENT_DIR . '/article-link-debug.txt', 'functions.php loa
 add_action( 'woocommerce_single_product_summary', 'pemu_single_product_article_link', 45 );
 if ( ! function_exists( 'pemu_single_product_article_link' ) ) {
     function pemu_single_product_article_link(): void {
+        file_put_contents(__DIR__ . '/article-link-debug.txt', 'HOOK CALLED pid=' . get_the_ID() . "\n", FILE_APPEND);
         global $product;
         if ( ! ( $product instanceof WC_Product ) ) {
             $product = wc_get_product( get_the_ID() );
