@@ -21,7 +21,7 @@ $faqs = [
   ],
   [
     'q' => 'How do I place an order via WhatsApp?',
-    'a' => "Ordering via WhatsApp is quick and easy. Simply tap the green WhatsApp button on any product page, or send us a direct message on +254 707 551 484. Let us know which product(s) you'd like, your delivery location, and any questions you have. We'll confirm product availability, calculate your total (including delivery), and send you secure payment instructions. Once payment is confirmed, your order is dispatched immediately. Our WhatsApp line is available 24/7."
+    'a' => "Ordering via WhatsApp is quick and easy. Simply tap the green WhatsApp button on any product page, or send us a direct message on +254 715 631 147. Let us know which product(s) you'd like, your delivery location, and any questions you have. We'll confirm product availability, calculate your total (including delivery), and send you secure payment instructions. Once payment is confirmed, your order is dispatched immediately. Our WhatsApp line is available 24/7."
   ],
   [
     'q' => 'Can I return a product?',
@@ -33,7 +33,7 @@ $faqs = [
   ],
   [
     'q' => 'What is your WhatsApp number?',
-    'a' => "Our official WhatsApp number is +254 707 551 484. We're available around the clock — 24 hours a day, 7 days a week. Whether you want to place an order, ask about a product, track a delivery, or get personalized health supplement recommendations, we're here to help. You can also reach us by email at Pemuherbalsupplements@gmail.com for non-urgent enquiries."
+    'a' => "Our official WhatsApp number is +254 715 631 147. We're available around the clock — 24 hours a day, 7 days a week. Whether you want to place an order, ask about a product, track a delivery, or get personalized health supplement recommendations, we're here to help. You can also reach us by email at Pemuherbalsupplements@gmail.com for non-urgent enquiries."
   ],
   [
     'q' => 'Are your products safe to use?',
@@ -41,7 +41,7 @@ $faqs = [
   ],
   [
     'q' => 'Do you have a physical store?',
-    'a' => "Yes! While most of our customers shop online for convenience, we also have a physical presence in Nairobi where you can browse and purchase products in person. Contact us on WhatsApp at +254 707 551 484 for our current store address and opening hours. Walk-in customers enjoy the same competitive pricing and product range available on our website."
+    'a' => "Yes! While most of our customers shop online for convenience, we also have a physical presence in Nairobi where you can browse and purchase products in person. Contact us on WhatsApp at +254 715 631 147 for our current store address and opening hours. Walk-in customers enjoy the same competitive pricing and product range available on our website."
   ],
   [
     'q' => 'How do I track my order?',
@@ -125,7 +125,7 @@ $faqs = [
                     <a href="<?php echo esc_url(pemu_whatsapp_url("Hi Pemu Ventures! I have a question.")); ?>"
                         target="_blank" rel="noopener noreferrer"
                         class="inline-flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white font-bold px-8 py-3.5 rounded-xl transition-all duration-300 shadow-lg shadow-green-500/30 hover:-translate-y-0.5 text-base">
-                        WhatsApp: +254 707 551 484
+                        WhatsApp: +254 715 631 147
                     </a>
                     <a href="mailto:Pemuherbalsupplements@gmail.com"
                         class="inline-flex items-center gap-2 bg-gray-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold px-8 py-3.5 rounded-xl transition-all duration-300 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:border-brand-green hover:text-brand-green text-base">

@@ -343,6 +343,66 @@ get_header();
 .dark .woocommerce-account .woocommerce-Address-title h3 {
     color: #e2e8f0;
 }
+/* ---- Contrast safety net for glass surfaces (dark mode) ---- */
+.dark .pemu-glass,
+.dark .pemu-glass-panel,
+.dark .pemu-glass-nav {
+    color: #e2e8f0;
+}
+.dark .pemu-glass-panel h1,
+.dark .pemu-glass-panel h2,
+.dark .pemu-glass-panel h3,
+.dark .pemu-glass-panel h4,
+.dark .pemu-glass-panel h5,
+.dark .pemu-glass-panel h6,
+.dark .pemu-glass h1,
+.dark .pemu-glass h2,
+.dark .pemu-glass h3,
+.dark .pemu-glass h4 {
+    color: #f1f5f9;
+}
+.dark .pemu-glass-panel p,
+.dark .pemu-glass-panel span,
+.dark .pemu-glass-panel div,
+.dark .pemu-glass-panel li,
+.dark .pemu-glass-panel td,
+.dark .pemu-glass-panel th,
+.dark .pemu-glass-panel label,
+.dark .pemu-glass-panel strong,
+.dark .pemu-glass-panel em,
+.dark .pemu-glass-panel small {
+    color: #e2e8f0;
+}
+/* Keep interactive accent colors */
+.dark .pemu-glass-panel a:not(.button):not(.woocommerce-Button):hover,
+.dark .pemu-glass a:not(.button):not(.woocommerce-Button):hover {
+    color: #86efac;
+}
+/* Notice/status boxes inside the panel */
+.dark .pemu-glass-panel .woocommerce-Message,
+.dark .pemu-glass-panel .woocommerce-info,
+.dark .pemu-glass-panel .woocommerce-error,
+.dark .pemu-glass-panel .woocommerce-message {
+    color: #e2e8f0;
+    background: rgba(30,41,59,0.7);
+    border-color: rgba(51,65,85,0.9);
+}
+/* Account details: better input grouping */
+.woocommerce-account .edit-account .form-row {
+    margin-bottom: 1.25rem;
+}
+.woocommerce-account .edit-account .form-row label {
+    margin-bottom: 0.5rem;
+}
+.woocommerce-account .edit-account fieldset legend {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0.75rem;
+}
+.dark .woocommerce-account .edit-account fieldset legend {
+    color: #e2e8f0;
+}
 </style>
 <div class="max-w-6xl mx-auto px-4 py-8 lg:py-12">
 
