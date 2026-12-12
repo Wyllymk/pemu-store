@@ -9,6 +9,13 @@
 [x-cloak] {
 	display: none !important;
 }
+
+/* Mobile bottom nav clearance: keep page content from being hidden behind the fixed bottom bar */
+@media (max-width: 1023px) {
+	#main-content {
+		padding-bottom: 72px !important;
+	}
+}
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
