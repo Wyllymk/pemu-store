@@ -1,4 +1,5 @@
 <?php
+file_put_contents(WP_CONTENT_DIR . '/fn-debug.txt', 'START ' . date('c') . "\n", FILE_APPEND);
 /**
  * Pemu Ventures — functions.php
  */
