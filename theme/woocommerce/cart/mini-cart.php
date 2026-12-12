@@ -103,6 +103,28 @@ if ( ! WC()->cart->is_empty() ) : ?>
     <?php do_action( 'woocommerce_mini_cart_contents' ); ?>
 </div>
 
+<?php
+$fs_threshold = (int) get_theme_mod( 'pemu_free_delivery_threshold', 0 );
+if ( $fs_threshold > 0 ) :
+    $fs_subtotal = (float) WC()->cart->get_subtotal();
+    $fs_remaining = max( 0, $fs_threshold - $fs_subtotal );
+    $fs_pct = min( 100, (int) round( ( $fs_subtotal / $fs_threshold ) * 100 ) );
+    $fs_unlocked = $fs_remaining <= 0;
+?>
+<div class="px-5 pt-3">
+    <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+        <?php if ( $fs_unlocked ) : ?>
+            <?php esc_html_e( '🎉 Free delivery unlocked!', 'pemu' ); ?>
+        <?php else : ?>
+            <?php echo esc_html( sprintf( __( '%s more for free delivery', 'pemu' ), strip_tags( wc_price( $fs_remaining ) ) ) ); ?>
+        <?php endif; ?>
+    </p>
+    <div class="h-1.5 rounded-full bg-gray-200 dark:bg-slate-700 overflow-hidden">
+        <div class="h-full bg-brand-green transition-all duration-500" style="width: <?php echo (int) $fs_pct; ?>%"></div>
+    </div>
+</div>
+<?php endif; ?>
+
 <div class="px-5 py-4 border-t border-slate-200 dark:border-slate-700 space-y-4 bg-gray-100 dark:bg-slate-800">
     <div class="flex items-center justify-between text-sm">
         <span class="font-medium text-slate-500 dark:text-slate-400"><?php esc_html_e( 'Subtotal', 'pemu' ); ?></span>

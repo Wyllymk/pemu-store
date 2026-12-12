@@ -26,6 +26,31 @@ get_header();
 
             <?php if (!WC()->cart->is_empty()): ?>
 
+            <?php
+            $fs_threshold = (int) get_theme_mod( 'pemu_free_delivery_threshold', 0 );
+            if ( $fs_threshold > 0 ) :
+                $fs_subtotal = (float) WC()->cart->get_subtotal();
+                $fs_remaining = max( 0, $fs_threshold - $fs_subtotal );
+                $fs_pct = min( 100, (int) round( ( $fs_subtotal / $fs_threshold ) * 100 ) );
+                $fs_unlocked = $fs_remaining <= 0;
+            ?>
+            <div class="pemu-glass rounded-2xl p-4 mb-6 flex items-center gap-4">
+                <span class="text-2xl" aria-hidden="true"><?php echo $fs_unlocked ? '🎉' : '🚚'; ?></span>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                        <?php if ( $fs_unlocked ) : ?>
+                            <?php esc_html_e( 'You have unlocked FREE delivery!', 'pemu' ); ?>
+                        <?php else : ?>
+                            <?php echo esc_html( sprintf( __( 'Spend %s more for FREE delivery', 'pemu' ), wc_price( $fs_remaining ) ) ); ?>
+                        <?php endif; ?>
+                    </p>
+                    <div class="mt-2 h-2 rounded-full bg-gray-200 dark:bg-slate-700 overflow-hidden">
+                        <div class="h-full bg-brand-green transition-all duration-500" style="width: <?php echo (int) $fs_pct; ?>%"></div>
+                    </div>
+                </div>
+            </div>
+            <?php endif; ?>
+
             <div class="grid lg:grid-cols-[1fr_360px] gap-6 items-start">
 
                 <!-- CART ITEMS -->
