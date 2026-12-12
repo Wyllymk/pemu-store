@@ -93,6 +93,7 @@ if ( ! function_exists( 'pemu_single_product_article_link' ) ) {
         $q = new WP_Query( [
             'post_type'      => 'post',
             'posts_per_page' => 1,
+            'post_status'    => ['publish','future'],
             'meta_key'       => '_pemu_product_id',
             'meta_value'     => $pid,
             'meta_compare'   => '=',
