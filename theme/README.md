@@ -25,7 +25,7 @@ Production-grade, mobile-first WooCommerce theme built for Kenya's TikTok-driven
 # Appearance → Themes → Add New → Upload Theme → pemu-theme.zip
 
 # Option B — FTP / SSH
-cp -r pemu-theme/ /path/to/wordpress/wp-content/themes/
+cp -r pemu-ventures/ /path/to/wordpress/wp-content/themes/
 ```
 
 ### 2. Activate
@@ -37,9 +37,9 @@ WordPress Admin → Appearance → Themes → Pemu Health Supplements → Activa
 ### 3. Build assets
 
 ```bash
-cd wp-content/themes/pemu-theme
+cd wp-content/themes/pemu-ventures
 npm install
-npm run build
+npm run production
 ```
 
 ### 4. Configure via Customizer
@@ -66,7 +66,7 @@ WordPress Admin → Appearance → Customize → 🌿 Pemu Theme Settings
 npm run dev
 
 # Production build (purged CSS, minified JS, content hash filenames)
-npm run build
+npm run production
 
 # Watch mode (rebuild on file save, no HMR — useful for PHP-only edits)
 npm run watch
@@ -195,9 +195,10 @@ Format: `254712345678` (country code + number, no `+`, no spaces)
 ## SEO & Open Graph
 
 The theme outputs:
-- `Product` JSON-LD on single product pages
-- `Organization` + `WebSite` JSON-LD on all other pages
+- `Product` JSON-LD on single product pages (plus `priceValidUntil`, shipping details)
+- `Organization` + `WebSite` + `LocalBusiness` (HealthAndBeautyBusiness) JSON-LD
 - `BreadcrumbList` JSON-LD on inner pages
+- `Article` JSON-LD on single blog posts (headline, author, dates, image, keywords)
 - Full Open Graph tags (critical for TikTok/Facebook link previews)
 - Twitter Card tags
 - `product:price:amount` and `product:availability` meta
@@ -206,6 +207,21 @@ The theme outputs:
 - [Google Rich Results Test](https://search.google.com/test/rich-results)
 - [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/)
 - [TikTok Creator Portal link preview](https://ads.tiktok.com/help/article/landing-page-url-testing)
+
+---
+
+## Blog / Health Tips
+
+The theme includes a built-in blog for health-tip articles.
+
+- Posts are managed under **Posts → Health Tips** category.
+- The home page shows the 3 latest published posts in a "Learn Something New" section.
+- Single posts render with `single.php` (title, meta, featured image, prose content, share buttons, related posts).
+- Category archives render with `archive.php` (post cards).
+- Each post outputs `Article` JSON-LD (headline, author, dates, image, keywords) via `inc/seo.php`.
+- Posts link to product pages and authoritative health sources (NIH, NCCIH, Cleveland Clinic, MedlinePlus).
+- The navbar and footer include a "Health Tips" link to the category archive.
+- FAQ page uses an Alpine.js accordion (`x-show` + transitions); the FAQ template is `page-faq.php`.
 
 ---
 
@@ -294,4 +310,4 @@ Commit the compiled `assets/css/main.css` and vendor JS if deploying without a b
 
 ---
 
-*Pemu Health Supplements Theme v1.0.0 — © 2026 Pemu Health Supplements*
+*Pemu Health Supplements Theme v1.4.0 — © 2026 Pemu Health Supplements*

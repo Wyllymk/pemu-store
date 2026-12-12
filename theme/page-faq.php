@@ -102,8 +102,8 @@ $faqs = [
                             </svg>
                         </span>
                     </button>
-                    <div id="faq-<?php echo $i; ?>" x-show="open === <?php echo $i; ?>" x-collapse
-                        class="px-6 pb-6 text-slate-500 dark:text-slate-400 text-[15px] leading-relaxed">
+                    <div id="faq-<?php echo $i; ?>" x-show="open === <?php echo $i; ?>" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-1"
+                        class="px-6 pb-6 text-slate-500 dark:text-slate-400 text-[15px] leading-relaxed" x-cloak>
                         <div class="pt-3 border-t border-slate-200 dark:border-slate-700">
                             <?php echo esc_html($faq['a']); ?>
                         </div>

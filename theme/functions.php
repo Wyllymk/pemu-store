@@ -71,24 +71,3 @@ function pemu_wc_terms_page_id(): int {
     return $page ? $page->ID : 0;
 }
 
-/* x-collapse directive support for Alpine.js accordion (FAQ page) */
-add_action('wp_footer','pemu_alpine_collapse_plugin',5);
-function pemu_alpine_collapse_plugin(): void {
-    echo '<script>
-    document.addEventListener("alpine:init",function(){
-        if(typeof Alpine==="undefined") return;
-        Alpine.directive("collapse",function(el,{expression},{effect,evaluateLater}){
-            effect(function(){
-                if(el.style.display==="none"||el.style.maxHeight==="0px"){
-                    el.style.overflow="hidden"; el.style.maxHeight="0"; el.style.display="block";
-                    return;
-                }
-            });
-        });
-        // Simpler collapse: show/hide with transition
-        document.querySelectorAll("[x-collapse]").forEach(function(el){
-            if(!el.hasAttribute("style")) { el.style.overflow="hidden"; }
-        });
-    });
-    </script>';
-}
