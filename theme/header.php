@@ -321,6 +321,9 @@
       foreach ( pemu_shop_categories( 4 ) as $cat ) {
         $mobile_links[] = [ 'url' => $cat['url'], 'label' => $cat['name'], 'icon' => 'M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82zM7 7h.01', 'active' => is_tax( 'product_cat', $cat['slug'] ) ];
       }
+      $health_tips_cat = get_category_by_slug( 'health-tips' );
+      $health_tips_url = $health_tips_cat ? get_category_link( $health_tips_cat ) : home_url( '/category/health-tips/' );
+      $mobile_links[] = [ 'url' => $health_tips_url, 'label' => __( 'Health Tips', 'pemu' ), 'icon' => 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z', 'active' => is_category( 'health-tips' ) ];
       $mobile_links[] = [ 'url' => home_url('/faq/'), 'label' => __( 'FAQ', 'pemu' ), 'icon' => 'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z', 'active' => is_page( 'faq' ) ];
       $mobile_links[] = [ 'url' => wc_get_account_endpoint_url( 'dashboard' ), 'label' => __( 'My Account', 'pemu' ), 'icon' => 'M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z', 'active' => function_exists( 'is_account_page' ) && is_account_page() ];
       foreach ( $mobile_links as $item ) :
