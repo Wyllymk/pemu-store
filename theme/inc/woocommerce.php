@@ -489,3 +489,57 @@ function pemu_ajax_remove_cart_item(): void {
     }
     WC_AJAX::get_refreshed_fragments();
 }
+
+/* 21. Single product: link to Health Tip article */
+add_action( 'woocommerce_single_product_summary', 'pemu_single_product_article_link', 45 );
+function pemu_single_product_article_link(): void {
+    global $product;
+    if ( ! ( $product instanceof WC_Product ) ) {
+        $product = wc_get_product( get_the_ID() );
+    }
+    if ( ! ( $product instanceof WC_Product ) ) {
+        return;
+    }
+    $pid = (int) get_the_ID();
+    $post_id = 0;
+    $q = new WP_Query( [
+        'post_type'      => 'post',
+        'posts_per_page' => 1,
+        'meta_key'       => '_pemu_product_id',
+        'meta_value'     => $pid,
+        'meta_compare'   => '=',
+        'meta_type'      => 'NUMERIC',
+        'no_found_rows'  => true,
+    ] );
+    if ( $q->have_posts() ) {
+        $q->the_post();
+        $post_id = get_the_ID();
+        wp_reset_postdata();
+    }
+    if ( ! $post_id ) {
+        global $wpdb;
+        $like = '%' . $wpdb->esc_like( home_url( '/product/' . $product->get_slug() . '/' ) ) . '%';
+        $post_id = (int) $wpdb->get_var( $wpdb->prepare(
+            "SELECT ID FROM {$wpdb->posts} WHERE post_type='post' AND post_status IN ('publish','future') AND post_content LIKE %s LIMIT 1",
+            $like
+        ) );
+    }
+    if ( ! $post_id ) {
+        return;
+    }
+    $p = get_post( $post_id );
+    if ( ! $p ) {
+        return;
+    }
+    $url = get_permalink( $p );
+    echo '<a href="' . esc_url( $url ) . '" class="flex items-center gap-3 p-4 rounded-2xl bg-brand-green/5 dark:bg-brand-green/10 border border-brand-green/20 hover:bg-brand-green/10 transition-colors group mt-4">';
+    echo '<span class="flex-shrink-0 w-10 h-10 rounded-full bg-brand-green/15 text-brand-green flex items-center justify-center">';
+    echo '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>';
+    echo '</span>';
+    echo '<span class="flex-1 min-w-0">';
+    echo '<span class="block text-xs font-bold uppercase tracking-widest text-brand-green mb-0.5">Health Tip article</span>';
+    echo '<span class="block text-sm font-semibold text-slate-800 dark:text-slate-200 group-hover:text-brand-green transition-colors line-clamp-2">' . esc_html( $p->post_title ) . '</span>';
+    echo '</span>';
+    echo '<svg class="w-4 h-4 text-slate-400 group-hover:text-brand-green transition-colors flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>';
+    echo '</a>';
+}

@@ -41,49 +41,6 @@ if (!$product instanceof WC_Product) $product = wc_get_product(get_the_ID());
           <div class="pt-6 mt-6 border-t border-slate-100 dark:border-slate-700 space-y-4">
             <?php get_template_part('template-parts/components/social-share', null, ['url' => (string) get_permalink(), 'title' => get_the_title()]); ?>
             <?php get_template_part('template-parts/components/trust-badges', null, ['compact'=>false]); ?>
-            <?php
-            echo '<!-- ARTICLE_BLOCK_START pid=' . (int) get_the_ID() . ' -->';
-            $art_q = new WP_Query( [
-                'post_type'      => 'post',
-                'posts_per_page' => 1,
-                'meta_key'       => '_pemu_product_id',
-                'meta_value'     => (int) get_the_ID(),
-                'meta_compare'   => '=',
-                'meta_type'      => 'NUMERIC',
-                'no_found_rows'  => true,
-            ] );
-            if ( ! $art_q->have_posts() ) {
-                global $wpdb, $product;
-                if ( ! ( $product instanceof WC_Product ) ) {
-                    $product = wc_get_product( get_the_ID() );
-                }
-                $pslug = ( $product instanceof WC_Product ) ? $product->get_slug() : '';
-                if ( $pslug ) {
-                    $like = '%' . $wpdb->esc_like( home_url( '/product/' . $pslug . '/' ) ) . '%';
-                    $fid  = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type='post' AND post_status IN ('publish','future') AND post_content LIKE %s LIMIT 1", $like ) );
-                    if ( $fid ) {
-                        $art_q = new WP_Query( [ 'post_type'=>'post', 'p'=>(int)$fid, 'no_found_rows'=>true ] );
-                    }
-                }
-            }
-            echo '<!-- art_post_count:' . (int) $art_q->post_count . ' fid:' . ( isset($fid) ? (int)$fid : -1 ) . ' pid:' . (int) get_the_ID() . ' -->';
-            if ( $art_q->have_posts() ) :
-                while ( $art_q->have_posts() ) : $art_q->the_post();
-            ?>
-            <a href="<?php the_permalink(); ?>" class="flex items-center gap-3 p-4 rounded-2xl bg-brand-green/5 dark:bg-brand-green/10 border border-brand-green/20 hover:bg-brand-green/10 transition-colors group">
-              <span class="flex-shrink-0 w-10 h-10 rounded-full bg-brand-green/15 text-brand-green flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-              </span>
-              <span class="flex-1 min-w-0">
-                <span class="block text-xs font-bold uppercase tracking-widest text-brand-green mb-0.5">Health Tip article</span>
-                <span class="block text-sm font-semibold text-slate-800 dark:text-slate-200 group-hover:text-brand-green transition-colors line-clamp-2"><?php the_title(); ?></span>
-              </span>
-              <svg class="w-4 h-4 text-slate-400 group-hover:text-brand-green transition-colors flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-            </a>
-            <?php
-                endwhile; wp_reset_postdata();
-            endif;
-            ?>
           </div>
         </div>
 
