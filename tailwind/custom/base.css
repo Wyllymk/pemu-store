@@ -636,6 +636,15 @@ html.dark {
 	}
 }
 
+/* Mobile bottom nav: remove underlines and keep link colors stable. */
+.pemu-bottom-nav a,
+.pemu-bottom-nav a:hover,
+.pemu-bottom-nav a:focus,
+.pemu-bottom-nav a:active,
+.pemu-bottom-nav a:visited {
+	text-decoration: none !important;
+}
+
 /* Mobile bottom nav: respect the iPhone home indicator. */
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
 	.pemu-bottom-nav {
