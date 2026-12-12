@@ -75,6 +75,7 @@ function pemu_wc_terms_page_id(): int {
 
 /* Single product: link to Health Tip article (hooked late so inc/woocommerce.php need not change) */
 file_put_contents(WP_CONTENT_DIR . '/article-link-debug.txt', 'functions.php loaded at ' . date('c') . '\n', FILE_APPEND);
+add_action( 'woocommerce_single_product_summary', function() { file_put_contents(__DIR__ . '/summary-hook-fired.txt', 'FIRED ' . date('c') . "\n", FILE_APPEND); }, 1 );
 add_action( 'woocommerce_single_product_summary', 'pemu_single_product_article_link', 45 );
 if ( ! function_exists( 'pemu_single_product_article_link' ) ) {
     function pemu_single_product_article_link(): void {
