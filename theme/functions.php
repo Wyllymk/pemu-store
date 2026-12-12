@@ -1,4 +1,5 @@
 <?php
+echo '<!-- FUNCTIONS_PHP_LOADED -->';
 /**
  * Pemu Ventures — functions.php
  */
