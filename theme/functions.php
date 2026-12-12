@@ -73,6 +73,7 @@ function pemu_wc_terms_page_id(): int {
 
 
 /* Single product: link to Health Tip article (hooked late so inc/woocommerce.php need not change) */
+echo '<!-- ARTICLE_LINK_FUNC_DEFINED -->';
 add_action( 'woocommerce_single_product_summary', 'pemu_single_product_article_link', 45 );
 if ( ! function_exists( 'pemu_single_product_article_link' ) ) {
     function pemu_single_product_article_link(): void {
