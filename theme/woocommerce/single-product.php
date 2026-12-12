@@ -48,8 +48,17 @@ if (!$product instanceof WC_Product) $product = wc_get_product(get_the_ID());
                 'meta_key'       => '_pemu_product_id',
                 'meta_value'     => (int) get_the_ID(),
                 'meta_compare'   => '=',
+                'meta_type'      => 'NUMERIC',
                 'no_found_rows'  => true,
             ] );
+            if ( ! $art_q->have_posts() ) {
+                global $wpdb;
+                $like = '%' . $wpdb->esc_like( home_url( '/product/' . $product->get_slug() . '/' ) ) . '%';
+                $fid  = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type='post' AND post_status IN ('publish','future') AND post_content LIKE %s LIMIT 1", $like ) );
+                if ( $fid ) {
+                    $art_q = new WP_Query( [ 'post_type'=>'post', 'p'=>(int)$fid, 'no_found_rows'=>true ] );
+                }
+            }
             if ( $art_q->have_posts() ) :
                 while ( $art_q->have_posts() ) : $art_q->the_post();
             ?>
