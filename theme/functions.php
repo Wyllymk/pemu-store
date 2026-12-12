@@ -1,6 +1,4 @@
 <?php
-echo '<!-- FUNCTIONS_PHP_LOADED -->';
-add_action('wp_footer', function() { echo '<!-- FOOTER_HOOK_TEST -->'; if (function_exists('pemu_single_product_article_link')) { echo 'FUNC_EXISTS:YES'; } else { echo 'FUNC_EXISTS:NO'; } });
 /**
  * Pemu Ventures — functions.php
  */
@@ -78,7 +76,6 @@ function pemu_wc_terms_page_id(): int {
 add_action( 'woocommerce_single_product_summary', 'pemu_single_product_article_link', 45 );
 if ( ! function_exists( 'pemu_single_product_article_link' ) ) {
     function pemu_single_product_article_link(): void {
-        echo '<!-- ARTICLE_LINK_HOOK_RAN -->';
         global $product;
         if ( ! ( $product instanceof WC_Product ) ) {
             $product = wc_get_product( get_the_ID() );

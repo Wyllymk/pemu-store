@@ -141,6 +141,43 @@ li {
 	padding-inline-start: 0 !important;
 }
 
+/* ── Blog post key takeaway box ── */
+.pemu-key-takeaway {
+	background: #f0f7e8 !important;
+	border: 1px solid rgba(109, 179, 63, 0.3) !important;
+	border-radius: 12px !important;
+	padding: 16px !important;
+	margin: 24px 0 !important;
+	color: #1e293b !important;
+}
+.dark .pemu-key-takeaway {
+	background: #1e293b !important;
+	border-color: rgba(109, 179, 63, 0.4) !important;
+	color: #e2e8f0 !important;
+}
+.pemu-key-takeaway strong {
+	color: #15803d !important;
+}
+.dark .pemu-key-takeaway strong {
+	color: #8fcc5a !important;
+}
+
+/* ── Blog post content images ── */
+.prose img,
+.entry-content img {
+	max-width: 600px !important;
+	width: 100% !important;
+	height: auto !important;
+	margin: 1.5rem auto !important;
+	border-radius: 0.75rem;
+}
+@media (max-width: 768px) {
+	.prose img,
+	.entry-content img {
+		max-width: 100% !important;
+	}
+}
+
 /* ── Pemu Order Summary — tfoot card rows ── */
 .woocommerce-checkout-review-order-table tfoot tr.pemu-card-row > td {
 	padding: 0;
