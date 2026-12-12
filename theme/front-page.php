@@ -51,6 +51,48 @@ get_header();
         </div>
     </section>
 
+    <!-- Health Tips -->
+    <?php
+    $health_tips = new WP_Query( [
+        'post_type'      => 'post',
+        'posts_per_page' => 3,
+        'post_status'    => 'publish',
+    ] );
+    if ( $health_tips->have_posts() ) :
+    ?>
+    <section class="max-w-7xl mx-auto px-4 pb-20">
+        <div class="flex items-end justify-between mb-6 flex-wrap gap-3">
+            <div>
+                <p class="text-xs font-bold tracking-widest uppercase text-brand-green mb-1">Health Tips</p>
+                <h2 class="font-display font-extrabold text-2xl lg:text-3xl text-slate-800 dark:text-slate-200">Learn Something New</h2>
+            </div>
+            <a href="<?php echo esc_url( get_category_link( get_cat_ID( 'Health Tips' ) ) ); ?>"
+               class="text-sm font-semibold text-brand-green hover:text-brand-green-dark transition-colors">
+                View all tips →
+            </a>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <?php while ( $health_tips->have_posts() ) : $health_tips->the_post(); ?>
+            <a href="<?php the_permalink(); ?>" class="group block bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                <?php if ( has_post_thumbnail() ) : ?>
+                <div class="aspect-[16/9] overflow-hidden bg-gray-100 dark:bg-slate-900">
+                    <?php the_post_thumbnail( 'medium_large', [ 'class' => 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500', 'loading' => 'lazy' ] ); ?>
+                </div>
+                <?php else : ?>
+                <div class="aspect-[16/9] bg-gradient-to-br from-brand-green/10 to-brand-navy/10 flex items-center justify-center">
+                    <span class="text-4xl" aria-hidden="true">🌿</span>
+                </div>
+                <?php endif; ?>
+                <div class="p-5">
+                    <p class="text-[10px] font-bold tracking-widest uppercase text-brand-green mb-2"><?php echo esc_html( get_the_date() ); ?></p>
+                    <h3 class="font-display font-bold text-base text-slate-800 dark:text-slate-200 line-clamp-2 group-hover:text-brand-green transition-colors"><?php the_title(); ?></h3>
+                </div>
+            </a>
+            <?php endwhile; wp_reset_postdata(); ?>
+        </div>
+    </section>
+    <?php endif; ?>
+
     <!-- Final CTA -->
     <section class="max-w-7xl mx-auto px-4 pb-20">
         <div

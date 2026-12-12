@@ -117,6 +117,8 @@ $cart_count = ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart->get_cart_c
                             target="_blank" rel="noopener"
                             class="hover:text-brand-green transition-colors"><?php esc_html_e('WhatsApp Support','pemu'); ?></a>
                     </li>
+                    <li><a href="<?php echo esc_url( get_category_link( get_cat_ID( 'Health Tips' ) ) ); ?>"
+                            class="hover:text-brand-green transition-colors"><?php esc_html_e('Health Tips','pemu'); ?></a></li>
                     <li><a href="<?php echo esc_url(home_url('/faq/')); ?>"
                             class="hover:text-brand-green transition-colors"><?php esc_html_e('FAQ','pemu'); ?></a></li>
                     <li><a href="<?php echo esc_url(get_privacy_policy_url() ?: '#'); ?>"
