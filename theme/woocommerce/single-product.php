@@ -42,6 +42,7 @@ if (!$product instanceof WC_Product) $product = wc_get_product(get_the_ID());
             <?php get_template_part('template-parts/components/social-share', null, ['url' => (string) get_permalink(), 'title' => get_the_title()]); ?>
             <?php get_template_part('template-parts/components/trust-badges', null, ['compact'=>false]); ?>
             <?php
+            echo '<!-- ARTICLE_BLOCK_START pid=' . (int) get_the_ID() . ' -->';
             $art_q = new WP_Query( [
                 'post_type'      => 'post',
                 'posts_per_page' => 1,
@@ -52,11 +53,17 @@ if (!$product instanceof WC_Product) $product = wc_get_product(get_the_ID());
                 'no_found_rows'  => true,
             ] );
             if ( ! $art_q->have_posts() ) {
-                global $wpdb;
-                $like = '%' . $wpdb->esc_like( home_url( '/product/' . $product->get_slug() . '/' ) ) . '%';
-                $fid  = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type='post' AND post_status IN ('publish','future') AND post_content LIKE %s LIMIT 1", $like ) );
-                if ( $fid ) {
-                    $art_q = new WP_Query( [ 'post_type'=>'post', 'p'=>(int)$fid, 'no_found_rows'=>true ] );
+                global $wpdb, $product;
+                if ( ! ( $product instanceof WC_Product ) ) {
+                    $product = wc_get_product( get_the_ID() );
+                }
+                $pslug = ( $product instanceof WC_Product ) ? $product->get_slug() : '';
+                if ( $pslug ) {
+                    $like = '%' . $wpdb->esc_like( home_url( '/product/' . $pslug . '/' ) ) . '%';
+                    $fid  = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type='post' AND post_status IN ('publish','future') AND post_content LIKE %s LIMIT 1", $like ) );
+                    if ( $fid ) {
+                        $art_q = new WP_Query( [ 'post_type'=>'post', 'p'=>(int)$fid, 'no_found_rows'=>true ] );
+                    }
                 }
             }
             echo '<!-- art_post_count:' . (int) $art_q->post_count . ' fid:' . ( isset($fid) ? (int)$fid : -1 ) . ' pid:' . (int) get_the_ID() . ' -->';
