@@ -129,3 +129,60 @@ if ( ! function_exists( 'pemu_single_product_article_link' ) ) {
         echo '</a>';
     }
 }
+
+/**
+ * SEO/perf: ensure in-content images have dimensions, lazy loading and async decoding.
+ */
+add_filter( 'the_content', 'pemu_content_images_seo', 20 );
+function pemu_content_images_seo( string $content ): string {
+    if ( '' === $content || ! preg_match_all( '/<img\b[^>]*>/i', $content, $matches, PREG_OFFSET_CAPTURE ) ) {
+        return $content;
+    }
+
+    $offset = 0;
+    foreach ( $matches[0] as $match ) {
+        $tag = $match[0];
+        $pos = $match[1];
+
+        // Resolve src.
+        if ( ! preg_match( '/\bsrc\s*=\s*["\']([^"\']+)["\']/i', $tag, $src_m ) ) {
+            continue;
+        }
+        $src = $src_m[1];
+
+        // Add loading="lazy" if missing.
+        if ( ! preg_match( '/\bloading\s*=/i', $tag ) ) {
+            $tag = preg_replace( '/<img\b/i', '<img loading="lazy"', $tag, 1 );
+        }
+        // Add decoding="async" if missing.
+        if ( ! preg_match( '/\bdecoding\s*=/i', $tag ) ) {
+            $tag = preg_replace( '/<img\b/i', '<img decoding="async"', $tag, 1 );
+        }
+
+        // Add width/height from attachment metadata if missing.
+        if ( ! preg_match( '/\bwidth\s*=/i', $tag ) || ! preg_match( '/\bheight\s*=/i', $tag ) ) {
+            $attachment_id = 0;
+            if ( function_exists( 'attachment_url_to_postid' ) ) {
+                $attachment_id = (int) attachment_url_to_postid( $src );
+            }
+            if ( $attachment_id ) {
+                $meta = wp_get_attachment_metadata( $attachment_id );
+                if ( is_array( $meta ) && ! empty( $meta['width'] ) && ! empty( $meta['height'] ) ) {
+                    if ( ! preg_match( '/\bwidth\s*=/i', $tag ) ) {
+                        $tag = preg_replace( '/<img\b/i', '<img width="' . (int) $meta['width'] . '"', $tag, 1 );
+                    }
+                    if ( ! preg_match( '/\bheight\s*=/i', $tag ) ) {
+                        $tag = preg_replace( '/<img\b/i', '<img height="' . (int) $meta['height'] . '"', $tag, 1 );
+                    }
+                }
+            }
+        }
+
+        // Replace in content at the right offset.
+        $len = strlen( $match[0] );
+        $content = substr_replace( $content, $tag, $pos + $offset, $len );
+        $offset += strlen( $tag ) - $len;
+    }
+
+    return $content;
+}

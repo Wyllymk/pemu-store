@@ -162,19 +162,21 @@ li {
 	color: #8fcc5a !important;
 }
 
-/* ── Blog post content images ── */
+/* ── Blog post content images (match featured image size) ── */
 .prose img,
 .entry-content img {
-	max-width: 600px !important;
+	max-width: 100% !important;
 	width: 100% !important;
+	max-height: 300px !important;
 	height: auto !important;
 	margin: 1.5rem auto !important;
-	border-radius: 0.75rem;
+	border-radius: 1.5rem !important;
+	display: block !important;
 }
-@media (max-width: 768px) {
+@media (min-width: 768px) {
 	.prose img,
 	.entry-content img {
-		max-width: 100% !important;
+		max-width: 50% !important;
 	}
 }
 

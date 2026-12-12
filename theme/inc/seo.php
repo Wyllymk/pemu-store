@@ -258,21 +258,50 @@ function pemu_article_jsonld(): void {
 		return;
 	}
 
-	$image = get_the_post_thumbnail_url( $post->ID, 'full' );
+	$thumb_id = get_post_thumbnail_id( $post->ID );
+	$image    = $thumb_id ? wp_get_attachment_image_url( $thumb_id, 'full' ) : '';
 	if ( ! $image ) {
 		$image = get_theme_file_uri( 'assets/images/og-default.jpg' );
 	}
+
+	$images = [ $image ];
+	if ( $thumb_id ) {
+		$src = wp_get_attachment_image_src( $thumb_id, 'full' );
+		if ( $src ) {
+			$images = [
+				[
+					'@type'  => 'ImageObject',
+					'url'    => $src[0],
+					'width'  => (int) $src[1],
+					'height' => (int) $src[2],
+				],
+			];
+		}
+	}
+
+	$excerpt = get_the_excerpt( $post );
+	$desc    = $excerpt ? trim( wp_strip_all_tags( strip_shortcodes( $excerpt ) ) ) : '';
+	if ( '' === $desc ) {
+		$desc = wp_trim_words( wp_strip_all_tags( $post->post_content ), 30, '' );
+	}
+
+	$categories = get_the_category( $post->ID );
+	$cat_names  = is_array( $categories ) ? wp_list_pluck( $categories, 'name' ) : [];
+	$tag_names  = wp_get_post_tags( $post->ID, [ 'fields' => 'names' ] );
+	$keywords   = implode( ', ', array_merge( $cat_names, is_array( $tag_names ) ? $tag_names : [] ) );
+
+	$word_count = str_word_count( wp_strip_all_tags( $post->post_content ) );
 
 	$schema = [
 		'@context'         => 'https://schema.org',
 		'@type'            => 'Article',
 		'headline'         => get_the_title( $post ),
-		'description'      => wp_trim_words( wp_strip_all_tags( get_the_excerpt( $post ) ), 30, '' ),
-		'image'            => [ $image ],
+		'description'      => $desc,
+		'image'            => $images,
 		'datePublished'    => get_the_date( DATE_W3C, $post ),
 		'dateModified'     => get_the_modified_date( DATE_W3C, $post ),
 		'author'           => [
-			'@type' => 'Organization',
+			'@type' => 'Person',
 			'name'  => get_bloginfo( 'name' ),
 			'url'   => home_url( '/' ),
 		],
@@ -288,8 +317,13 @@ function pemu_article_jsonld(): void {
 			'@type' => 'WebPage',
 			'@id'   => get_permalink( $post ),
 		],
-		'keywords'         => implode( ', ', wp_get_post_tags( $post->ID, [ 'fields' => 'names' ] ) ),
+		'keywords'         => $keywords,
+		'wordCount'        => $word_count,
+		'inLanguage'       => get_bloginfo( 'language' ),
 	];
+	if ( $cat_names ) {
+		$schema['articleSection'] = $cat_names[0];
+	}
 
 	echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
 }
@@ -348,7 +382,8 @@ function pemu_social_meta(): void {
 		$is_product = false;
 	}
 
-	$default = pemu_seo_default_image();
+	$default     = pemu_seo_default_image();
+	$is_article  = false;
 
 	if ( $is_product ) {
 		$title = $product->get_name();
@@ -369,6 +404,8 @@ function pemu_social_meta(): void {
 	} else {
 		$title = wp_get_document_title();
 
+		$is_article = is_single() && 'post' === get_post_type();
+
 		/*
 		 * Only use the excerpt on inner singular views. The front page and
 		 * pages built with page-builder shortcodes have excerpts made of
@@ -376,11 +413,35 @@ function pemu_social_meta(): void {
 		 */
 		$excerpt = ( is_singular() && ! is_front_page() ) ? get_the_excerpt() : '';
 		$desc    = $excerpt ? trim( wp_strip_all_tags( strip_shortcodes( $excerpt ) ) ) : '';
+		if ( '' === $desc && $is_article ) {
+			$post_obj = get_post();
+			if ( $post_obj ) {
+				$desc = wp_trim_words( wp_strip_all_tags( strip_shortcodes( $post_obj->post_content ) ), 30, '' );
+			}
+		}
 		if ( '' === $desc ) {
 			$desc = get_bloginfo( 'description' );
 		}
 		$url   = is_front_page() ? home_url( '/' ) : pemu_seo_canonical_url();
 		$img   = $default;
+
+		/* Use the post's featured image for social sharing when available. */
+		if ( $is_article && has_post_thumbnail() ) {
+			$thumb_id = get_post_thumbnail_id();
+			$src      = wp_get_attachment_image_src( $thumb_id, 'large' );
+			if ( $src ) {
+				$thumb_alt = get_post_meta( $thumb_id, '_wp_attachment_image_alt', true );
+				if ( '' === (string) $thumb_alt ) {
+					$thumb_alt = get_the_title();
+				}
+				$img = [
+					'url'    => $src[0],
+					'width'  => (int) $src[1],
+					'height' => (int) $src[2],
+					'alt'    => $thumb_alt,
+				];
+			}
+		}
 	}
 
 	$title = $title ?: get_bloginfo( 'name' );
@@ -401,7 +462,7 @@ function pemu_social_meta(): void {
 	}
 
 	$og = [
-		'og:type'        => $is_product ? 'product' : 'website',
+		'og:type'        => $is_product ? 'product' : ( $is_article ? 'article' : 'website' ),
 		'og:title'       => $title,
 		'og:description' => $desc,
 		'og:image'       => $img['url'],
@@ -422,6 +483,26 @@ function pemu_social_meta(): void {
 	foreach ( $og as $prop => $content ) {
 		if ( '' !== (string) $content ) {
 			echo '<meta property="' . esc_attr( $prop ) . '" content="' . esc_attr( $content ) . '">' . "\n";
+		}
+	}
+
+	/* Article-specific Open Graph metadata for blog posts. */
+	if ( $is_article ) {
+		$post_obj = get_post();
+		if ( $post_obj ) {
+			echo '<meta property="article:published_time" content="' . esc_attr( get_the_date( DATE_W3C, $post_obj ) ) . '">' . "\n";
+			echo '<meta property="article:modified_time" content="' . esc_attr( get_the_modified_date( DATE_W3C, $post_obj ) ) . '">' . "\n";
+			echo '<meta property="article:author" content="' . esc_url( home_url( '/' ) ) . '">' . "\n";
+			$cats = get_the_category( $post_obj->ID );
+			if ( $cats ) {
+				echo '<meta property="article:section" content="' . esc_attr( $cats[0]->name ) . '">' . "\n";
+			}
+			$tags = wp_get_post_tags( $post_obj->ID, [ 'fields' => 'names' ] );
+			if ( is_array( $tags ) ) {
+				foreach ( $tags as $tag_name ) {
+					echo '<meta property="article:tag" content="' . esc_attr( $tag_name ) . '">' . "\n";
+				}
+			}
 		}
 	}
 

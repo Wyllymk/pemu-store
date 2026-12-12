@@ -48,7 +48,19 @@ get_header();
   <?php if ( has_post_thumbnail() ) : ?>
   <div class="max-w-3xl mx-auto px-4 pt-6">
     <div class="rounded-3xl overflow-hidden shadow-xl bg-slate-100 dark:bg-slate-800 md:max-w-[50%] md:mx-auto">
-      <?php the_post_thumbnail( 'medium_large', [ 'class' => 'w-full max-h-[300px] object-cover', 'loading' => 'eager' ] ); ?>
+      <?php
+      $pemu_thumb_alt = get_post_meta( get_post_thumbnail_id(), '_wp_attachment_image_alt', true );
+      if ( '' === (string) $pemu_thumb_alt ) {
+          $pemu_thumb_alt = get_the_title();
+      }
+      the_post_thumbnail( 'medium_large', [
+          'class'         => 'w-full max-h-[300px] object-cover',
+          'loading'       => 'eager',
+          'fetchpriority' => 'high',
+          'decoding'      => 'async',
+          'alt'           => $pemu_thumb_alt,
+      ] );
+      ?>
     </div>
   </div>
   <?php endif; ?>
