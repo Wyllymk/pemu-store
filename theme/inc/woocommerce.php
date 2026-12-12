@@ -493,6 +493,7 @@ function pemu_ajax_remove_cart_item(): void {
 /* 21. Single product: link to Health Tip article */
 add_action( 'woocommerce_single_product_summary', 'pemu_single_product_article_link', 45 );
 function pemu_single_product_article_link(): void {
+    echo '<!-- ARTICLE_LINK_HOOK_FIRED -->';
     global $product;
     if ( ! ( $product instanceof WC_Product ) ) {
         $product = wc_get_product( get_the_ID() );
