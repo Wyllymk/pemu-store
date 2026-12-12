@@ -35,7 +35,7 @@ function pemu_updater_repo(): string {
 		return trim( PEMU_GITHUB_REPO, '/' );
 	}
 
-	return 'wyllymk/pemu';
+	return 'wyllymk/pemu-store';
 }
 
 /**
