@@ -76,6 +76,7 @@ function pemu_wc_terms_page_id(): int {
 add_action( 'woocommerce_single_product_summary', 'pemu_single_product_article_link', 45 );
 if ( ! function_exists( 'pemu_single_product_article_link' ) ) {
     function pemu_single_product_article_link(): void {
+        echo '<!-- ARTICLE_LINK_HOOK_RAN -->';
         global $product;
         if ( ! ( $product instanceof WC_Product ) ) {
             $product = wc_get_product( get_the_ID() );
