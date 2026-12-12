@@ -90,9 +90,9 @@ function pemu_admin_settings_fields(): array {
 				'pemu_whatsapp_number' => [
 					'label'       => 'WhatsApp Number',
 					'type'        => 'text',
-					'default'     => '254707551484',
+					'default'     => '254715631147',
 					'sanitize'    => 'pemu_sanitize_phone_number',
-					'description' => 'Without + prefix. e.g. 254707551484',
+					'description' => 'Without + prefix. e.g. 254715631147',
 				],
 				'pemu_email' => [
 					'label'       => 'Email Address',
@@ -108,7 +108,7 @@ function pemu_admin_settings_fields(): array {
 				'pemu_phone' => [
 					'label'       => 'Phone Number (display)',
 					'type'        => 'text',
-					'default'     => '0707 551 484',
+					'default'     => '0715 631 147',
 					'description' => 'Displayed on the site (not used for WhatsApp).',
 				],
 				'pemu_social_tiktok' => [

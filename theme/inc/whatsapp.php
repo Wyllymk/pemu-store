@@ -5,7 +5,7 @@
 defined('ABSPATH') || exit;
 
 function pemu_whatsapp_url(string $message=''): string {
-    $phone = preg_replace('/[^0-9]/', '', get_option('pemu_whatsapp_number','254707551484'));
+    $phone = preg_replace('/[^0-9]/', '', get_option('pemu_whatsapp_number','254715631147'));
     if ($message) return 'https://wa.me/'.$phone.'?text='.rawurlencode($message);
     return 'https://wa.me/'.$phone;
 }

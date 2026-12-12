@@ -181,6 +181,168 @@ get_header();
 .woocommerce-account .woocommerce-MyAccount-content a:not(.button):not(.woocommerce-Button):hover {
     color: #6DB33F !important;
 }
+/* ---- Accessibility / contrast fixes (dark mode) ---- */
+/* Account navigation: keep labels readable in dark mode */
+.woocommerce-account .woocommerce-MyAccount-navigation a,
+.woocommerce-account .woocommerce-MyAccount-navigation li a,
+.pemu-glass .woocommerce-MyAccount-navigation a {
+    color: #1e293b !important;
+}
+.dark .woocommerce-account .woocommerce-MyAccount-navigation a,
+.dark .woocommerce-account .woocommerce-MyAccount-navigation li a,
+.dark .pemu-glass .woocommerce-MyAccount-navigation a {
+    color: #e2e8f0 !important;
+}
+.woocommerce-account .woocommerce-MyAccount-navigation .is-active a,
+.woocommerce-account .woocommerce-MyAccount-navigation li.is-active a {
+    color: #6DB33F !important;
+    font-weight: 700 !important;
+}
+.dark .woocommerce-account .woocommerce-MyAccount-navigation .is-active a,
+.dark .woocommerce-account .woocommerce-MyAccount-navigation li.is-active a {
+    color: #86efac !important;
+}
+/* Orders table: readable contrast */
+.woocommerce-account .woocommerce-orders-table,
+.woocommerce-account table.woocommerce-orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+.woocommerce-account .woocommerce-orders-table thead th,
+.woocommerce-account table.woocommerce-orders-table thead th {
+    padding: 0.75rem 0.625rem;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #475569;
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+}
+.dark .woocommerce-account .woocommerce-orders-table thead th,
+.dark .woocommerce-account table.woocommerce-orders-table thead th {
+    color: #cbd5e1;
+    background: #1e293b;
+    border-color: #334155;
+}
+.woocommerce-account .woocommerce-orders-table tbody td,
+.woocommerce-account table.woocommerce-orders-table tbody td {
+    padding: 0.75rem 0.625rem;
+    border-bottom: 1px solid #f1f5f9;
+    color: #1e293b;
+    vertical-align: middle;
+}
+.dark .woocommerce-account .woocommerce-orders-table tbody td,
+.dark .woocommerce-account table.woocommerce-orders-table tbody td {
+    color: #e2e8f0;
+    border-color: #1e293b;
+}
+.woocommerce-account .woocommerce-orders-table a,
+.woocommerce-account table.woocommerce-orders-table a {
+    color: #6DB33F !important;
+    font-weight: 600;
+    text-decoration: none;
+}
+.dark .woocommerce-account .woocommerce-orders-table a,
+.dark .woocommerce-account table.woocommerce-orders-table a {
+    color: #86efac !important;
+}
+.woocommerce-account .woocommerce-orders-table .button,
+.woocommerce-account table.woocommerce-orders-table .button,
+.woocommerce-account .woocommerce-orders-table .woocommerce-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 0.4rem 0.9rem !important;
+    border-radius: 0.5rem !important;
+    background: #6DB33F !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    font-size: 0.8125rem !important;
+    text-decoration: none !important;
+}
+/* Empty orders notice */
+.woocommerce-account .woocommerce-Message,
+.woocommerce-account .woocommerce-info {
+    color: #1e293b;
+}
+.dark .woocommerce-account .woocommerce-Message,
+.dark .woocommerce-account .woocommerce-info {
+    color: #e2e8f0;
+    background: #1e293b;
+    border-color: #334155;
+}
+/* Edit account inputs: consistent styling + visible labels */
+.woocommerce-account .woocommerce-MyAccount-content .edit-account .form-row label,
+.woocommerce-account .edit-account label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.375rem;
+    color: #1e293b;
+}
+.dark .woocommerce-account .woocommerce-MyAccount-content .edit-account .form-row label,
+.dark .woocommerce-account .edit-account label {
+    color: #e2e8f0;
+}
+.woocommerce-account .edit-account input[type="text"],
+.woocommerce-account .edit-account input[type="email"],
+.woocommerce-account .edit-account input[type="tel"],
+.woocommerce-account .edit-account input[type="password"],
+.woocommerce-account .edit-account textarea,
+.woocommerce-account .edit-account select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    font-size: 0.9375rem;
+    color: #0f172a;
+    transition: all 0.2s;
+}
+.dark .woocommerce-account .edit-account input,
+.dark .woocommerce-account .edit-account textarea,
+.dark .woocommerce-account .edit-account select {
+    background: #0f172a;
+    border-color: #475569;
+    color: #f1f5f9;
+}
+.woocommerce-account .edit-account input:focus,
+.woocommerce-account .edit-account textarea:focus,
+.woocommerce-account .edit-account select:focus {
+    outline: none;
+    border-color: #6DB33F !important;
+    box-shadow: 0 0 0 3px rgba(109,179,63,0.2);
+}
+.woocommerce-account .edit-account fieldset {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background: #f8fafc;
+}
+.dark .woocommerce-account .edit-account fieldset {
+    border-color: #334155;
+    background: #1e293b;
+}
+.woocommerce-account .edit-account legend {
+    padding: 0 0.5rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+.dark .woocommerce-account .edit-account legend {
+    color: #e2e8f0;
+}
+/* address forms */
+.woocommerce-account .woocommerce-Address .title h3,
+.woocommerce-account .woocommerce-Address-title h3 {
+    color: #1e293b;
+}
+.dark .woocommerce-account .woocommerce-Address .title h3,
+.dark .woocommerce-account .woocommerce-Address-title h3 {
+    color: #e2e8f0;
+}
 </style>
 <div class="max-w-6xl mx-auto px-4 py-8 lg:py-12">
 

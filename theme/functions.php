@@ -25,7 +25,7 @@ function pemu_create_default_pages(): void {
         }
     }
     // Store business info defaults
-    $defaults = ['pemu_whatsapp_number'=>'254707551484','pemu_email'=>'Pemuherbalsupplements@gmail.com','pemu_address'=>'Nairobi, Kenya','pemu_social_tiktok'=>'https://tiktok.com/@pemuventures','pemu_social_instagram'=>'https://instagram.com/pesh_muturi'];
+    $defaults = ['pemu_whatsapp_number'=>'254715631147','pemu_email'=>'Pemuherbalsupplements@gmail.com','pemu_address'=>'Nairobi, Kenya','pemu_social_tiktok'=>'https://tiktok.com/@pemuventures','pemu_social_instagram'=>'https://instagram.com/pesh_muturi'];
     foreach ($defaults as $k=>$v) { if (!get_option($k)) update_option($k,$v); }
 }
 

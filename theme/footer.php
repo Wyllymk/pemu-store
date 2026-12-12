@@ -122,6 +122,12 @@ $cart_count = ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart->get_cart_c
                     <li><a href="<?php echo esc_url(get_privacy_policy_url() ?: '#'); ?>"
                             class="hover:text-brand-green transition-colors"><?php esc_html_e('Privacy Policy','pemu'); ?></a>
                     </li>
+                    <li><a href="<?php echo esc_url(home_url('/terms-and-conditions/')); ?>"
+                            class="hover:text-brand-green transition-colors"><?php esc_html_e('Terms & Conditions','pemu'); ?></a>
+                    </li>
+                    <li><a href="<?php echo esc_url(home_url('/returns-policy/')); ?>"
+                            class="hover:text-brand-green transition-colors"><?php esc_html_e('Returns Policy','pemu'); ?></a>
+                    </li>
                     <li><a href="<?php echo esc_url(wc_get_account_endpoint_url('orders')); ?>"
                             class="hover:text-brand-green transition-colors"><?php esc_html_e('My Orders','pemu'); ?></a>
                     </li>
@@ -135,7 +141,7 @@ $cart_count = ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart->get_cart_c
                     <?php esc_html_e('Contact','pemu'); ?></h3>
                 <ul class="list-none pl-0 space-y-3 text-sm text-slate-500 dark:text-slate-400">
                     <?php
-					$wa_phone = get_option( 'pemu_phone', '0707 551 484' );
+					$wa_phone = get_option( 'pemu_phone', '0715 631 147' );
 					$email    = get_option( 'pemu_email', 'Pemuherbalsupplements@gmail.com' );
 					$address  = get_option( 'pemu_address', 'Nairobi, Kenya' );
 					?>

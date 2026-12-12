@@ -67,7 +67,7 @@ get_header();
                     <?php esc_html_e('3. Ordering & Payment', 'pemu'); ?>
                 </h2>
                 <div class="text-slate-500 dark:text-slate-400 text-[15px] leading-relaxed space-y-3">
-                    <p><?php esc_html_e('Orders can be placed via our website or through WhatsApp at +254 707 551 484.', 'pemu'); ?></p>
+                    <p><?php esc_html_e('Orders can be placed via our website or through WhatsApp at +254 715 631 147.', 'pemu'); ?></p>
                     <p><?php esc_html_e('Payment methods accepted include M-Pesa, Bank Transfer, and Cash on Delivery (subject to location). Full payment or deposit may be required before order processing.', 'pemu'); ?></p>
                     <p><?php esc_html_e('All prices are in Kenyan Shillings (KES) and include applicable taxes unless stated otherwise. Delivery charges are calculated at checkout.', 'pemu'); ?></p>
                     <p><?php esc_html_e('We reserve the right to cancel any order due to stock unavailability, pricing errors, or suspected fraudulent activity. In such cases, a full refund will be issued.', 'pemu'); ?></p>
@@ -137,7 +137,7 @@ get_header();
                     <ul class="space-y-2 list-none p-0">
                         <li class="flex items-center gap-2">
                             <span class="text-brand-green font-semibold"><?php esc_html_e('WhatsApp:', 'pemu'); ?></span>
-                            <a href="<?php echo esc_url(pemu_whatsapp_url('Hi! I have a question about your terms.')); ?>" target="_blank" rel="noopener noreferrer" class="text-brand-green hover:underline">+254 707 551 484</a>
+                            <a href="<?php echo esc_url(pemu_whatsapp_url('Hi! I have a question about your terms.')); ?>" target="_blank" rel="noopener noreferrer" class="text-brand-green hover:underline">+254 715 631 147</a>
                         </li>
                         <li class="flex items-center gap-2">
                             <span class="text-brand-green font-semibold"><?php esc_html_e('Email:', 'pemu'); ?></span>

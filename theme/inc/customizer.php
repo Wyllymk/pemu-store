@@ -18,7 +18,7 @@ function pemu_customizer_settings(WP_Customize_Manager $wp): void {
 
     // Contact
     $sec('pemu_contact','📞 Contact & Social',10);
-    $txt('pemu_whatsapp_number','WhatsApp Number (no +, e.g. 254707551484)','pemu_contact','254707551484');
+    $txt('pemu_whatsapp_number','WhatsApp Number (no +, e.g. 254715631147)','pemu_contact','254715631147');
     $txt('pemu_email','Email Address','pemu_contact','Pemuherbalsupplements@gmail.com','email');
     $txt('pemu_address','Physical Address','pemu_contact','Nairobi, Kenya');
     $txt('pemu_social_tiktok','TikTok URL','pemu_contact','https://tiktok.com/@pemuventures');

@@ -305,11 +305,11 @@ function pemu_format_price( $amount ): string {
  * @return string Link markup.
  */
 function pemu_whatsapp_number_shortcode(): string {
-	$raw    = (string) get_option( 'pemu_whatsapp_number', '254707551484' );
+	$raw    = (string) get_option( 'pemu_whatsapp_number', '254715631147' );
 	$digits = preg_replace( '/[^0-9]/', '', $raw );
-	$digits = $digits ? $digits : '254707551484';
+	$digits = $digits ? $digits : '254715631147';
 
-	/* Show local Kenyan format: 254707551484 -> 0707 551 484. */
+	/* Show local Kenyan format: 254715631147 -> 0715 631 147. */
 	if ( 0 === strpos( $digits, '254' ) && 12 === strlen( $digits ) ) {
 		$local   = '0' . substr( $digits, 3 );
 		$display = substr( $local, 0, 4 ) . ' ' . substr( $local, 4, 3 ) . ' ' . substr( $local, 7 );
