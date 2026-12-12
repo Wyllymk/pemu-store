@@ -1,5 +1,6 @@
 <?php
-if (function_exists('opcache_reset')) { opcache_reset(); }
+echo '<!-- SINGLE_MTIME:' . filemtime(__FILE__) . ' -->';
+echo '<!-- SINGLE_SIZE:' . filesize(__FILE__) . ' -->';
 echo '<!-- FUNCFILE_HASH:' . md5_file(__DIR__ . '/../functions.php') . ' -->';
 echo '<!-- FUNCFILE_SIZE:' . filesize(__DIR__ . '/../functions.php') . ' -->';
 /**
