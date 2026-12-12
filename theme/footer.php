@@ -228,7 +228,7 @@ $cart_count = ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart->get_cart_c
 			$active = !empty($item['active']);
 		?>
         <a href="<?php echo esc_url($item['url']); ?>"
-            class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors relative <?php echo $active ? 'text-brand-green' : 'text-slate-500 dark:text-slate-400'; ?>"
+            class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors relative <?php echo $active ? '!text-brand-green' : '!text-slate-500 dark:!text-slate-400'; ?>"
             <?php if ($active) echo 'aria-current="page"'; ?>>
             <?php if ( !empty($item['badge']) && $item['badge'] > 0 ) : ?>
             <span x-data x-text="$store.cart.count" x-show="$store.cart.count > 0"
