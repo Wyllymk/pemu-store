@@ -153,6 +153,48 @@ function pemu_org_jsonld(): void {
 	echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
 }
 
+/* ── 2b. LocalBusiness JSON-LD (home page) ── */
+add_action( 'wp_head', 'pemu_localbusiness_jsonld' );
+function pemu_localbusiness_jsonld(): void {
+	if ( ! is_front_page() ) {
+		return;
+	}
+
+	$phone = '+' . pemu_sanitize_phone( (string) get_option( 'pemu_whatsapp_number', '254715631147' ) );
+	$schema = [
+		'@context'    => 'https://schema.org',
+		'@type'       => 'HealthAndBeautyBusiness',
+		'name'        => get_bloginfo( 'name' ),
+		'url'         => home_url( '/' ),
+		'image'       => get_theme_file_uri( 'assets/images/og-default.jpg' ),
+		'description' => get_bloginfo( 'description' ),
+		'telephone'   => $phone,
+		'priceRange'  => 'KES',
+		'address'     => [
+			'@type'           => 'PostalAddress',
+			'streetAddress'   => (string) get_option( 'pemu_address', 'Nairobi, Kenya' ),
+			'addressLocality'  => 'Nairobi',
+			'addressRegion'    => 'Nairobi County',
+			'postalCode'       => '00100',
+			'addressCountry'   => 'KE',
+		],
+		'areaServed'  => [ '@type' => 'Country', 'name' => 'Kenya' ],
+		'openingHoursSpecification' => [
+			'@type'     => 'OpeningHoursSpecification',
+			'dayOfWeek' => [ 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday' ],
+			'opens'     => '08:00',
+			'closes'    => '18:00',
+		],
+		'sameAs'     => array_values( array_filter( [
+			get_option( 'pemu_social_tiktok', '' ),
+			get_option( 'pemu_social_instagram', '' ),
+			get_option( 'pemu_social_facebook', '' ),
+		] ) ),
+	];
+
+	echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
+}
+
 /* ── 3. WebSite + Sitelinks Searchbox ── */
 add_action( 'wp_head', 'pemu_website_jsonld' );
 function pemu_website_jsonld(): void {
@@ -362,8 +404,33 @@ function pemu_enrich_product_schema( array $markup ): array {
 	}
 
 	foreach ( (array) ( $markup['offers'] ?? [] ) as $index => $offer ) {
-		if ( is_array( $offer ) && empty( $offer['itemCondition'] ) ) {
+		if ( ! is_array( $offer ) ) {
+			continue;
+		}
+		if ( empty( $offer['itemCondition'] ) ) {
 			$markup['offers'][ $index ]['itemCondition'] = 'https://schema.org/NewCondition';
+		}
+		if ( empty( $offer['priceValidUntil'] ) ) {
+			$markup['offers'][ $index ]['priceValidUntil'] = gmdate( 'Y-12-31' );
+		}
+		if ( empty( $offer['shippingDetails'] ) ) {
+			$markup['offers'][ $index ]['shippingDetails'] = [
+				'@type'               => 'OfferShippingDetails',
+				'shippingRate'        => [
+					'@type'    => 'MonetaryAmount',
+					'value'    => '250',
+					'currency' => get_woocommerce_currency(),
+				],
+				'shippingDestination' => [
+					'@type'          => 'DefinedRegion',
+					'addressCountry' => 'KE',
+				],
+				'deliveryTime'        => [
+					'@type'         => 'ShippingDeliveryTime',
+					'handlingTime'  => [ '@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 2, 'unitCode' => 'DAY' ],
+					'transitTime'   => [ '@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 5, 'unitCode' => 'DAY' ],
+				],
+			];
 		}
 	}
 

@@ -38,7 +38,8 @@ if (!$product instanceof WC_Product) $product = wc_get_product(get_the_ID());
         <!-- Summary column -->
         <div class="product-summary p-6 lg:p-10 space-y-6 lg:space-y-8 flex flex-col justify-start" id="product-summary">
           <?php do_action('woocommerce_single_product_summary'); ?>
-          <div class="pt-6 mt-6 border-t border-slate-100 dark:border-slate-700">
+          <div class="pt-6 mt-6 border-t border-slate-100 dark:border-slate-700 space-y-4">
+            <?php get_template_part('template-parts/components/social-share', null, ['url' => (string) get_permalink(), 'title' => get_the_title()]); ?>
             <?php get_template_part('template-parts/components/trust-badges', null, ['compact'=>false]); ?>
           </div>
         </div>
@@ -55,6 +56,26 @@ if (!$product instanceof WC_Product) $product = wc_get_product(get_the_ID());
   </div>
 
   <?php do_action('woocommerce_after_single_product'); ?>
+
+  <?php
+  // Recently viewed products — free retention/upsell.
+  $recent_ids = function_exists( 'wc_get_recently_viewed_products' ) ? wc_get_recently_viewed_products() : [];
+  // Exclude current product.
+  $recent_ids = array_values( array_diff( array_map( 'intval', (array) $recent_ids ), [ (int) get_the_ID() ] ) );
+  $recent_ids = array_slice( $recent_ids, 0, 4 );
+  if ( $recent_ids ) :
+  ?>
+  <div class="max-w-7xl mx-auto px-4 pb-20">
+    <h2 class="font-display font-extrabold text-2xl text-slate-800 dark:text-slate-200 mb-6"><?php esc_html_e( 'Recently Viewed', 'pemu' ); ?></h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <?php foreach ( $recent_ids as $rid ) :
+        $rp = wc_get_product( $rid );
+        if ( ! $rp instanceof WC_Product ) continue;
+        get_template_part( 'template-parts/components/product-card', null, [ 'product' => $rp ] );
+      endforeach; ?>
+    </div>
+  </div>
+  <?php endif; ?>
 </article>
 <?php endwhile; ?>
 
