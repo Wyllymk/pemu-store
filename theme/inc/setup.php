@@ -110,6 +110,21 @@ add_filter( 'image_size_names_choose', function( array $sizes ): array {
 } );
 
 // -----------------------------------------------------------------
+// Post meta: link blog post to a WooCommerce product
+// -----------------------------------------------------------------
+add_action( 'init', 'pemu_register_post_meta' );
+function pemu_register_post_meta(): void {
+	register_post_meta( 'post', '_pemu_product_id', [
+		'type'              => 'integer',
+		'single'            => true,
+		'show_in_rest'      => true,
+		'default'           => 0,
+		'sanitize_callback' => 'absint',
+		'auth_callback'     => function() { return current_user_can( 'edit_posts' ); },
+	] );
+}
+
+// -----------------------------------------------------------------
 // Clean up <head> — remove bloat
 // -----------------------------------------------------------------
 add_action( 'init', 'pemu_clean_head' );
