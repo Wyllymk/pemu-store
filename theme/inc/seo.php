@@ -262,7 +262,7 @@ function pemu_social_meta(): void {
 
 	if ( $is_product ) {
 		$title = $product->get_name();
-		$desc  = wp_strip_all_tags( $product->get_short_description() ?: $product->get_description() );
+		$desc  = wp_strip_all_tags( strip_shortcodes( $product->get_short_description() ?: $product->get_description() ) );
 		$url   = (string) get_permalink();
 		$img   = $default;
 		if ( $product->get_image_id() ) {
@@ -278,7 +278,17 @@ function pemu_social_meta(): void {
 		}
 	} else {
 		$title = wp_get_document_title();
-		$desc  = is_singular() && get_the_excerpt() ? wp_strip_all_tags( get_the_excerpt() ) : get_bloginfo( 'description' );
+
+		/*
+		 * Only use the excerpt on inner singular views. The front page and
+		 * pages built with page-builder shortcodes have excerpts made of
+		 * shortcode text, which made a useless meta description.
+		 */
+		$excerpt = ( is_singular() && ! is_front_page() ) ? get_the_excerpt() : '';
+		$desc    = $excerpt ? trim( wp_strip_all_tags( strip_shortcodes( $excerpt ) ) ) : '';
+		if ( '' === $desc ) {
+			$desc = get_bloginfo( 'description' );
+		}
 		$url   = is_front_page() ? home_url( '/' ) : pemu_seo_canonical_url();
 		$img   = $default;
 	}
