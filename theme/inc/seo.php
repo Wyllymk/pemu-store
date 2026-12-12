@@ -246,6 +246,54 @@ function pemu_faq_jsonld(): void {
 	echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
 }
 
+/* ── 4b. Article JSON-LD (single blog posts) ── */
+add_action( 'wp_head', 'pemu_article_jsonld' );
+function pemu_article_jsonld(): void {
+	if ( ! is_single() || is_product() || ! ( get_post_type() === 'post' ) ) {
+		return;
+	}
+
+	$post = get_post();
+	if ( ! $post ) {
+		return;
+	}
+
+	$image = get_the_post_thumbnail_url( $post->ID, 'full' );
+	if ( ! $image ) {
+		$image = get_theme_file_uri( 'assets/images/og-default.jpg' );
+	}
+
+	$schema = [
+		'@context'         => 'https://schema.org',
+		'@type'            => 'Article',
+		'headline'         => get_the_title( $post ),
+		'description'      => wp_trim_words( wp_strip_all_tags( get_the_excerpt( $post ) ), 30, '' ),
+		'image'            => [ $image ],
+		'datePublished'    => get_the_date( DATE_W3C, $post ),
+		'dateModified'     => get_the_modified_date( DATE_W3C, $post ),
+		'author'           => [
+			'@type' => 'Organization',
+			'name'  => get_bloginfo( 'name' ),
+			'url'   => home_url( '/' ),
+		],
+		'publisher'        => [
+			'@type' => 'Organization',
+			'name'  => get_bloginfo( 'name' ),
+			'logo'  => [
+				'@type' => 'ImageObject',
+				'url'   => get_theme_file_uri( 'assets/favicon/web-app-manifest-512x512.png' ),
+			],
+		],
+		'mainEntityOfPage' => [
+			'@type' => 'WebPage',
+			'@id'   => get_permalink( $post ),
+		],
+		'keywords'         => implode( ', ', wp_get_post_tags( $post->ID, [ 'fields' => 'names' ] ) ),
+	];
+
+	echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
+}
+
 /* ── 5. Breadcrumb JSON-LD ── */
 add_action( 'wp_head', 'pemu_breadcrumb_jsonld' );
 function pemu_breadcrumb_jsonld(): void {
