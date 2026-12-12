@@ -1,5 +1,7 @@
 <?php
 if (function_exists('opcache_reset')) { opcache_reset(); }
+echo '<!-- FUNCFILE_HASH:' . md5_file(__DIR__ . '/../functions.php') . ' -->';
+echo '<!-- FUNCFILE_SIZE:' . filesize(__DIR__ . '/../functions.php') . ' -->';
 /**
  * Single blog post template — Pemu Ventures
  */
