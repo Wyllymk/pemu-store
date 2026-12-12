@@ -59,6 +59,7 @@ if (!$product instanceof WC_Product) $product = wc_get_product(get_the_ID());
                     $art_q = new WP_Query( [ 'post_type'=>'post', 'p'=>(int)$fid, 'no_found_rows'=>true ] );
                 }
             }
+            echo '<!-- art_post_count:' . (int) $art_q->post_count . ' fid:' . ( isset($fid) ? (int)$fid : -1 ) . ' pid:' . (int) get_the_ID() . ' -->';
             if ( $art_q->have_posts() ) :
                 while ( $art_q->have_posts() ) : $art_q->the_post();
             ?>
