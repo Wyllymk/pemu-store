@@ -1,3 +1,4 @@
+<!-- TEST_MARKER_SINGLEPRODUCT -->
 <?php
 /**
  * WooCommerce single-product.php — Pemu override
