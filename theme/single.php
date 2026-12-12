@@ -46,9 +46,9 @@ get_header();
   </header>
 
   <?php if ( has_post_thumbnail() ) : ?>
-  <div class="max-w-3xl mx-auto px-4 -mt-2">
-    <div class="rounded-3xl overflow-hidden shadow-xl bg-slate-100 dark:bg-slate-800">
-      <?php the_post_thumbnail( 'medium_large', [ 'class' => 'w-full max-h-[420px] object-cover', 'loading' => 'eager' ] ); ?>
+  <div class="max-w-3xl mx-auto px-4 pt-6">
+    <div class="rounded-3xl overflow-hidden shadow-xl bg-slate-100 dark:bg-slate-800 md:max-w-[50%] md:mx-auto">
+      <?php the_post_thumbnail( 'medium_large', [ 'class' => 'w-full max-h-[300px] object-cover', 'loading' => 'eager' ] ); ?>
     </div>
   </div>
   <?php endif; ?>
