@@ -254,4 +254,4 @@ $cart_count = ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart->get_cart_c
 
 </body>
 
-</html>
+</html><!-- FOOTER_TEST_MARKER -->
