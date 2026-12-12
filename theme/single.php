@@ -1,4 +1,5 @@
 <?php
+if (function_exists('opcache_reset')) { opcache_reset(); }
 /**
  * Single blog post template — Pemu Ventures
  */
