@@ -28,12 +28,12 @@ button,
 	cursor: pointer !important;
 }
 /* Force WC link overrides (WC injects its own styles) */
-.woocommerce a,
-.woocommerce-MyAccount-content a,
-.woocommerce-cart-form a,
-.woocommerce-checkout a,
-.woocommerce-account a,
-.woocommerce .woocommerce-loop-product__title a,
+.woocommerce a:not(.pemu-bottom-nav a),
+.woocommerce-MyAccount-content a:not(.pemu-bottom-nav a),
+.woocommerce-cart-form a:not(.pemu-bottom-nav a),
+.woocommerce-checkout a:not(.pemu-bottom-nav a),
+.woocommerce-account a:not(.pemu-bottom-nav a),
+.woocommerce .woocommerce-loop-product__title a:not(.pemu-bottom-nav a),
 .woocommerce .button,
 .woocommerce button.button,
 .woocommerce a.button,
@@ -41,11 +41,11 @@ button,
 	color: inherit !important;
 	text-decoration: none !important;
 }
-.woocommerce a:hover,
-.woocommerce-MyAccount-content a:hover,
-.woocommerce-cart-form a:hover,
-.woocommerce-checkout a:hover,
-.woocommerce-account a:hover {
+.woocommerce a:not(.pemu-bottom-nav a):hover,
+.woocommerce-MyAccount-content a:not(.pemu-bottom-nav a):hover,
+.woocommerce-cart-form a:not(.pemu-bottom-nav a):hover,
+.woocommerce-checkout a:not(.pemu-bottom-nav a):hover,
+.woocommerce-account a:not(.pemu-bottom-nav a):hover {
 	color: var(--color-brand-green) !important;
 }
 /* Restore colored links inside WooCommerce notices */
