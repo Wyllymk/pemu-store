@@ -130,9 +130,43 @@ if ( ! function_exists( 'pemu_single_product_article_link' ) ) {
     }
 }
 
-/**
- * SEO/perf: ensure in-content images have dimensions, lazy loading and async decoding.
- */
+/* TEMP MIGRATION: fix wrong phone 798873738 -> 254715631147 in any option. Runs once. */
+add_action('init', 'pemu_fix_wrong_phone_migration', 5);
+function pemu_fix_wrong_phone_migration(): void {
+    if ( get_option('pemu_phone_migration_v1') ) {
+        return;
+    }
+    global $wpdb;
+    $rows = $wpdb->get_results("SELECT option_id, option_name, option_value FROM {$wpdb->options} WHERE option_value LIKE '%798873738%'", ARRAY_A);
+    foreach ( $rows as $r ) {
+        $val = maybe_unserialize( $r['option_value'] );
+        $new = pemu_recursive_replace_phone( $val );
+        if ( $new !== $val ) {
+            update_option( $r['option_name'], $new );
+        }
+    }
+    update_option( 'pemu_phone_migration_v1', '1' );
+}
+function pemu_recursive_replace_phone( $data ) {
+    if ( is_string( $data ) ) {
+        return str_replace( '798873738', '254715631147', $data );
+    }
+    if ( is_array( $data ) ) {
+        $out = [];
+        foreach ( $data as $k => $v ) {
+            $out[ $k ] = pemu_recursive_replace_phone( $v );
+        }
+        return $out;
+    }
+    if ( is_object( $data ) ) {
+        foreach ( get_object_vars( $data ) as $k => $v ) {
+            $data->$k = pemu_recursive_replace_phone( $v );
+        }
+        return $data;
+    }
+    return $data;
+}
+
 add_filter( 'the_content', 'pemu_content_images_seo', 20 );
 function pemu_content_images_seo( string $content ): string {
     if ( '' === $content || ! preg_match_all( '/<img\b[^>]*>/i', $content, $matches, PREG_OFFSET_CAPTURE ) ) {
