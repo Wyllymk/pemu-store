@@ -167,6 +167,29 @@ function pemu_recursive_replace_phone( $data ) {
     return $data;
 }
 
+/* Remove SmartCrawl's Organization/MedicalOrganization schema (wrong phone) and let theme's schema win. */
+add_action('plugins_loaded', function () {
+    if (!defined('SMARTCRAWL_VERSION')) {
+        return;
+    }
+    add_filter('wds_schema_printer_schema_data', function ($data, $entity) {
+        if (!is_array($data)) {
+            return $data;
+        }
+        $out = [];
+        foreach ($data as $item) {
+            if (is_array($item) && isset($item['@type'])) {
+                $type = strtolower((string) $item['@type']);
+                if (in_array($type, ['organization', 'medicalorganization', 'healthandbeautybusiness', 'localbusiness'], true)) {
+                    continue;
+                }
+            }
+            $out[] = $item;
+        }
+        return $out;
+    }, 10, 2);
+});
+
 add_filter( 'the_content', 'pemu_content_images_seo', 20 );
 function pemu_content_images_seo( string $content ): string {
     if ( '' === $content || ! preg_match_all( '/<img\b[^>]*>/i', $content, $matches, PREG_OFFSET_CAPTURE ) ) {
