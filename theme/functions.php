@@ -130,66 +130,6 @@ if ( ! function_exists( 'pemu_single_product_article_link' ) ) {
     }
 }
 
-/* TEMP MIGRATION v2: fix corrupted phone 254254715631147 -> 254715631147. Runs once. */
-add_action('init', 'pemu_fix_wrong_phone_migration', 5);
-function pemu_fix_wrong_phone_migration(): void {
-    if ( get_option('pemu_phone_migration_v2') ) {
-        return;
-    }
-    global $wpdb;
-    $rows = $wpdb->get_results("SELECT option_id, option_name, option_value FROM {$wpdb->options} WHERE option_value LIKE '%254254715631147%'", ARRAY_A);
-    foreach ( $rows as $r ) {
-        $val = maybe_unserialize( $r['option_value'] );
-        $new = pemu_recursive_replace_phone( $val );
-        if ( $new !== $val ) {
-            update_option( $r['option_name'], $new );
-        }
-    }
-    update_option( 'pemu_phone_migration_v2', '1' );
-}
-function pemu_recursive_replace_phone( $data ) {
-    if ( is_string( $data ) ) {
-        return str_replace( '254254715631147', '254715631147', $data );
-    }
-    if ( is_array( $data ) ) {
-        $out = [];
-        foreach ( $data as $k => $v ) {
-            $out[ $k ] = pemu_recursive_replace_phone( $v );
-        }
-        return $out;
-    }
-    if ( is_object( $data ) ) {
-        foreach ( get_object_vars( $data ) as $k => $v ) {
-            $data->$k = pemu_recursive_replace_phone( $v );
-        }
-        return $data;
-    }
-    return $data;
-}
-
-/* Remove SmartCrawl's Organization/MedicalOrganization schema (wrong phone) and let theme's schema win. */
-add_action('plugins_loaded', function () {
-    if (!defined('SMARTCRAWL_VERSION')) {
-        return;
-    }
-    add_filter('wds_schema_printer_schema_data', function ($data, $entity) {
-        if (!is_array($data)) {
-            return $data;
-        }
-        $out = [];
-        foreach ($data as $item) {
-            if (is_array($item) && isset($item['@type'])) {
-                $type = strtolower((string) $item['@type']);
-                if (in_array($type, ['organization', 'medicalorganization', 'healthandbeautybusiness', 'localbusiness'], true)) {
-                    continue;
-                }
-            }
-            $out[] = $item;
-        }
-        return $out;
-    }, 10, 2);
-});
-
 add_filter( 'the_content', 'pemu_content_images_seo', 20 );
 function pemu_content_images_seo( string $content ): string {
     if ( '' === $content || ! preg_match_all( '/<img\b[^>]*>/i', $content, $matches, PREG_OFFSET_CAPTURE ) ) {
